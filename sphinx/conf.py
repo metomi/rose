@@ -83,7 +83,8 @@ intersphinx_mapping = {
     'python': ('https://docs.python.org/', None),
 }
 
-rst_epilog = open('hyperlinks.txt', 'r').read()
+with open('hyperlinks.txt', 'r') as fp:
+    rst_epilog = fp.read()
 
 # Slide (hieroglyph) settings.
 slide_theme = 'single-level'
