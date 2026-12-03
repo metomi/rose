@@ -83,7 +83,8 @@ intersphinx_mapping = {
     'python': ('https://docs.python.org/', None),
 }
 
-rst_epilog = open('hyperlinks.txt', 'r').read()
+with open('hyperlinks.txt', 'r') as fp:
+    rst_epilog = fp.read()
 
 # Slide (hieroglyph) settings.
 slide_theme = 'single-level'
@@ -221,14 +222,16 @@ texinfo_documents = [
 # How to display URL addresses: 'footnote', 'no', or 'inline'.
 # texinfo_show_urls = 'footnote'
 
+# With the rise of AI scrapers many sites have anti-bot protection that blocks
+# our linkchecking. Therefore skip those sites here, especially if they have
+# stable URLs or are good at setting up redirects for moved pages.
 linkcheck_ignore = [
     # linux.die.net doesn't like our request headers
-    'https?://linux.die.net/*',
-    'https?://stackoverflow.com.*',
-    # Seems to be too slow, thus causing test failures:
-    'https?://www.gnu.org*',
-    # Wikipedia rate limits aggressively.
-    'https?://upload.wikimedia.org/*'
+    'https?://linux.die.net/.*',
+    'https?://stackoverflow.com/.*',
+    'https?://www.gnu.org/.*',
+    'https?://en.wikipedia.org/.*',
+    'https?://upload.wikimedia.org/.*',
 ]
 
 
