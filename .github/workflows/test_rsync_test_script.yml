@@ -22,6 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         os: ['ubuntu-latest']
+        # Test wide range of Python versions - see metomi/rose/loc_handlers/rsync_remote_check.py
         python-version: [
           '2.7',
           '3.5', '3.6', '3.7', '3.8', '3.9',
@@ -30,21 +31,21 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.rose_ref || github.sha }}
           path: rose
 
       - name: Configure Python
         id: configure-py
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         continue-on-error: true
         with:
           python-version: ${{ matrix.python-version }}
 
       - name: Setup Mamba
         if: steps.configure-py.outcome == 'failure'
-        uses: conda-incubator/setup-miniconda@v3
+        uses: conda-incubator/setup-miniconda@v4
         with:
           python-version: ${{ matrix.python-version }}
           mamba-version: '*'

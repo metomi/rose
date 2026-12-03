@@ -34,13 +34,13 @@ jobs:
       fail-fast: false
       matrix:
         os: ['ubuntu-latest', 'macos-latest']
-        python: ['3.12', '3']
+        python: ['=3.12', '>=3.15']
         exclude:
           - os: 'macos-latest'
             python: '3.12'
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       # NOTE: Need to install these deps with "apt-get" as the build will
       # proceed with "pip" and pygobject doesn't seem to locate Conda
@@ -57,14 +57,14 @@ jobs:
             gir1.2-gtk-3.0
 
       - name: Install Python
-        uses: mamba-org/setup-micromamba@v2
+        uses: mamba-org/setup-micromamba@v3
         with:
           cache-environment: true
           post-cleanup: 'all'
           environment-name: rose-build
           init-shell: bash
           create-args: >-
-            python=${{ matrix.python }}
+            python${{ matrix.python }}
 
       - name: Build
         uses: cylc/release-actions/build-python-package@v1

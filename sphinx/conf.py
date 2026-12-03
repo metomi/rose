@@ -231,6 +231,7 @@ linkcheck_ignore = [
     'https?://stackoverflow.com/.*',
     'https?://www.gnu.org/.*',
     'https?://en.wikipedia.org/.*'
+    'https?://upload.wikimedia.org/.*'
 ]
 
 

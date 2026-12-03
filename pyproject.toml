@@ -53,7 +53,6 @@ dependencies = [
     "aiofiles",
     "jinja2>=2.10.1",
     "keyring>=23.0.0",
-    "ldap3",
     "metomi-isodatetime==1!3.*",
     "psutil>=5.6.0",
     "requests",
@@ -86,7 +85,15 @@ tests = [
     # version is pinned to the previous rose release)
 ]
 lint = [
-    "flake8>=6.0.0",
+    "flake8>=3.0.0",
+    "flake8-broken-line>=0.3.0",
+    "flake8-bugbear>=21.0.0",
+    "flake8-builtins>=1.5.0",
+    "flake8-comprehensions>=3.5.0",
+    "flake8-debugger>=4.0.0",
+    "flake8-implicit-str-concat>=0.4",
+    "flake8-mutable>=1.2.0",
+    "flake8-simplify>=0.14.0",
     "flake8-type-checking",
     "mypy>=0.800",
     "types-aiofiles"
@@ -94,12 +101,20 @@ lint = [
 tutorials = [
     "cylc-flow[tutorials]>=8.6.1"
 ]
-rosa = []
+rosa = [
+    "metomi-rose[rosie]",
+]
 edit = [
     "pygobject>=3.50.0",
 ]
-disco = [
+ldap = [
+    "python-ldap",
+]
+rosie = [
     "sqlalchemy==1.*",
+]
+disco = [
+    "metomi-rose[rosie]",
     "tornado",
 ]
 all = [
@@ -110,7 +125,6 @@ all = [
     "metomi-rose[tutorials]",
     "metomi-rose[rosa]",
     "metomi-rose[edit]",
-    "metomi-rose[disco]",
 ]
 
 [project.scripts]
@@ -141,15 +155,15 @@ rosa = "metomi.rose.rose:rosa"
 "task-run" = "metomi.rose.task_run:main"
 
 [project.entry-points."rosie.commands"]
-"checkout" = "metomi.rosie.vc:checkout"
-"create" = "metomi.rosie.vc:create"
-"delete" = "metomi.rosie.vc:delete"
+"checkout" = "metomi.rosie.vc:checkout [rosie]"
+"create" = "metomi.rosie.vc:create [rosie]"
+"delete" = "metomi.rosie.vc:delete [rosie]"
 "disco" = "metomi.rosie.ws:main [disco]"
 "graph" = "metomi.rosie.graph:main [graph]"
-"hello" = "metomi.rosie.ws_client_cli:hello"
-"id" = "metomi.rosie.suite_id:main"
-"lookup" = "metomi.rosie.ws_client_cli:lookup"
-"ls" = "metomi.rosie.ws_client_cli:list_local_suites"
+"hello" = "metomi.rosie.ws_client_cli:hello [rosie]"
+"id" = "metomi.rosie.suite_id:main [rosie]"
+"lookup" = "metomi.rosie.ws_client_cli:lookup [rosie]"
+"ls" = "metomi.rosie.ws_client_cli:list_local_suites [rosie]"
 
 [tool.setuptools.packages.find]
 include = ["metomi*"]
@@ -218,3 +232,7 @@ known_first_party = ["metomi"]
 lines-after-imports = 2
 combine-as-imports = true
 force-sort-within-sections = true
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "ISC", "SIM"]
+ignore = ["E203", "E731", "E402", "SIM9", "ISC003"]

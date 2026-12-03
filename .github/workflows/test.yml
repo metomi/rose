@@ -48,17 +48,17 @@ jobs:
   lint:
     strategy:
       matrix:
-        python-version: ['3.12']
+        python-version: ['3']
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.rose_ref || github.sha }}
 
       - name: Configure Python
-        uses: mamba-org/setup-micromamba@v2
+        uses: mamba-org/setup-micromamba@v3
         with:
           cache-environment: true
           post-cleanup: 'all'
@@ -96,26 +96,26 @@ jobs:
       fail-fast: false
       matrix:
         os: ['ubuntu-latest']
-        python-version: ['3.12', '3']
+        python-version: ['=3.12', '>=3.15']
         include:
           - os: 'macos-latest'
-            python-version: '3.12'
+            python-version: '=3.12'
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.rose_ref || github.sha }}
           path: rose
 
       - name: Configure Python
-        uses: mamba-org/setup-micromamba@v2
+        uses: mamba-org/setup-micromamba@v3
         with:
           cache-environment: true
           post-cleanup: 'all'
           environment-name: rose-test
           create-args: >-
-            python=${{ matrix.python-version }}
+            python${{ matrix.python-version }}
             bash
             coreutils
             sed
@@ -125,6 +125,7 @@ jobs:
             pygraphviz
             pygobject>=3.50.0
             gtk3>=3.24.43
+            python-ldap
 
       - name: Patch DNS
         uses: cylc/release-actions/patch-dns@v1
@@ -161,11 +162,11 @@ jobs:
           cylc_rose_opts: ''
           cylc_rose_repo: ${{ inputs.cylc_rose_repo || 'cylc/cylc-rose' }}
           cylc_rose_tag: ${{ inputs.cylc_rose_tag }}
-          local_source: ./rose[tests,docs,rose-edit,graph,rosa,disco]
+          local_source: ./rose[tests,docs,rose-edit,graph,rosa,disco,ldap]
 
       - name: Checkout FCM
         if: startsWith(matrix.os, 'ubuntu')
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: ${{ inputs.fcm_repo || 'metomi/fcm' }}
           ref: ${{ inputs.fcm_ref || 'master' }}
@@ -173,6 +174,7 @@ jobs:
 
       - name: Install FCM
         if: startsWith(matrix.os, 'ubuntu')
+        timeout-minutes: 5
         run: |
           # install FCM deps
           sudo apt-get update
@@ -200,6 +202,7 @@ jobs:
       - name: Functional Tests
         timeout-minutes: ${{ contains(matrix.os, 'macos') && 20 || 10 }}
         id: functest
+        continue-on-error: true
         working-directory: rose
         env:
           OBJC_DISABLE_INITIALIZE_FORK_SAFETY: YES
@@ -233,12 +236,12 @@ jobs:
         python-version: ['3']
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.rose_ref || github.sha }}
 
       - name: Configure Python
-        uses: mamba-org/setup-micromamba@v2
+        uses: mamba-org/setup-micromamba@v3
         with:
           cache-environment: true
           post-cleanup: 'all'

@@ -36,7 +36,6 @@ import json
 import logging
 import os
 from pathlib import Path
-import pwd
 import signal
 import sys
 from time import sleep
@@ -53,6 +52,7 @@ from metomi.rose.opt_parse import RoseOptionParser
 from metomi.rose.resource import ResourceLocator
 import metomi.rosie.db
 from metomi.rosie.suite_id import SuiteId
+import contextlib
 
 LOG_ROOT_TMPL = os.path.join(
     "~", ".metomi", "%(ns)s-%(util)s-%(host)s-%(port)s"
@@ -86,6 +86,10 @@ class RosieDiscoServiceApplication(tornado.web.Application):
                     ".", 1
                 )[0]
         self.props["rose_version"] = ROSE_VERSION
+        if self.service_root_mode:
+            self.props["static_url_prefix"] = "/%s/static/" % (self.NAMESPACE)
+        else:
+            self.props["static_url_prefix"] = "/static/"
 
         # Get location of HTML files from package
         rosie_lib = str(files('metomi.rosie').joinpath(
@@ -116,7 +120,7 @@ class RosieDiscoServiceApplication(tornado.web.Application):
         self.db_url_map = db_url_map
 
         # Specify the root URL for the handlers and template.
-        ROOT = "%s-%s" % (self.NAMESPACE, self.UTIL)
+        ROOT = "%s" % (self.NAMESPACE)
         service_root = r"/?"
         if self.service_root_mode:
             service_root = service_root.replace("?", ROOT + r"/?")
@@ -172,12 +176,13 @@ class RosieDiscoServiceApplication(tornado.web.Application):
             )
 
         handlers = [root_handler] + prefix_handlers
-        settings = dict(
-            autoreload=True,
-            static_path=str(
+        settings = {
+            "autoreload": True,
+            "static_path": str(
                 Path(metomi.rosie.__file__).parent / 'lib/html/static'
             ),
-        )
+            "static_url_prefix": self.props["static_url_prefix"]
+        }
         super(RosieDiscoServiceApplication, self).__init__(
             handlers, **settings
         )
@@ -218,7 +223,7 @@ class RosieDiscoServiceRoot(tornado.web.RequestHandler):
                 title=self.props["title"],
                 host=self.props["host_name"],
                 rose_version=self.props["rose_version"],
-                script="/static",
+                script=self.props["static_url_prefix"].rstrip("/"),
                 keys=sorted(self.db_url_map.keys()),
             )
         )
@@ -255,7 +260,7 @@ class RosieDiscoService(tornado.web.RequestHandler):
 
             traceback.print_exc()
         except metomi.rosie.db.RosieDatabaseConnectError as exc:
-            raise tornado.web.HTTPError(404, str(exc))
+            raise tornado.web.HTTPError(404, str(exc)) from exc
 
     def _render(self, all_revs=0, data=None, filters=None, s=None):
         """Render return data with a template."""
@@ -274,7 +279,7 @@ class RosieDiscoService(tornado.web.RequestHandler):
                 title=self.props["title"],
                 host=self.props["host_name"],
                 rose_version=self.props["rose_version"],
-                script="/static",
+                script=self.props["static_url_prefix"].rstrip("/"),
                 service_root=self.service_root,
                 prefix=self.prefix,
                 prefix_source_url=self.source_url,
@@ -310,18 +315,17 @@ class GetHandler(RosieDiscoService):
 
 class HelloHandler(RosieDiscoService):
 
-    """Writes a 'Hello' message to the current logged-in user, else 'user'."""
+    """Writes a 'Hello' message."""
 
-    HELLO = "Hello %s\n"
+    HELLO = "Hello\n"
 
     def get(self, *args):
         """Say Hello on success."""
         format_arg = self.get_query_argument("format", default=None)
-        data = self.HELLO % pwd.getpwuid(os.getuid()).pw_name
         if format_arg == "json":
-            self.write(json.dumps(data))
+            self.write(json.dumps(self.HELLO))
         else:
-            self.write(data)
+            self.write(self.HELLO)
 
 
 class SearchHandler(RosieDiscoService):
@@ -390,7 +394,7 @@ class QueryHandler(RosieDiscoService):
         if (
             len(last_groups) > 1
             and last_groups[1]
-            and all([s == ")" for s in last_groups[1]])
+            and all(s == ")" for s in last_groups[1])
         ):
             filt.extend(last_groups)
         else:
@@ -456,13 +460,11 @@ def _get_server_status(application, host, port):
         }
     )
     for filename in glob(log_root_glob + ".status"):
-        try:
-            for line in open(filename):
+        with contextlib.suppress(IOError, ValueError), open(filename) as file:
+            for line in file:
                 key, value = line.strip().split("=", 1)
                 ret[key] = value
             break
-        except (IOError, ValueError):
-            pass
     return ret
 
 
@@ -560,7 +562,7 @@ def main():
         print("Started" + user_msg_end)
         append_url_root = ""
         if app.service_root_mode:
-            append_url_root = "%s-%s/" % (app.NAMESPACE, app.UTIL)
+            append_url_root = "%s/" % (app.NAMESPACE)
         # Also print the URL for quick access; 'http://' added so that the URL
         # is hyperlinked in the terminal stdout, but it is not required.
         print(

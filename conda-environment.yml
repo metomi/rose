@@ -2,13 +2,12 @@ name: rose-dev
 channels:
   - conda-forge
 dependencies:
-  # outut: metomi-rose-base
+  # output: metomi-rose-base
   - __unix
   - python >= 3.12.0
   - aiofiles
   - jinja2 >=2.10.1
   - keyring >=23
-  - ldap3
   - metomi-isodatetime >=1!3.0,<1!4.0
   - psutil >=5.6.0
   - requests
@@ -17,5 +16,5 @@ dependencies:
   - pygraphviz >1.0,!=1.8
   - pygobject >=3.50.0
   - gtk3 >=3.24.43
-  - sqlalchemy >=1,<2
-  - tornado
+
+  # note: rosie dependencies like sqlalchemy and tornado are not included here

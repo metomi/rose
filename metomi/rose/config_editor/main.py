@@ -26,9 +26,9 @@ import os
 import pstats
 import re
 import shutil
-import sre_constants
 import sys
 import tempfile
+from textwrap import dedent
 import warnings
 
 from functools import cmp_to_key
@@ -463,7 +463,7 @@ class MainController:
         )["widget"]
         add_icon.connect("button_press_event", self.add_page_variable)
 
-    def generate_menubar(self):
+    def generate_menubar(self) -> None:
         """Link in the menu functionality and accelerators."""
         self.menubar = metomi.rose.config_editor.menu.MenuBar()
         self.menu_widgets = {}
@@ -640,70 +640,38 @@ class MainController:
             ("/TopMenuBar/Help/Documentation", self.main_handle.help),
             ("/TopMenuBar/Help/About", self.main_handle.about_dialog),
         ]
-        is_toggled = dict(
-            [
-                (
-                    "/TopMenuBar/View/View fixed vars",
-                    metomi.rose.config_editor.SHOULD_SHOW_FIXED_VARS,
-                ),
-                (
-                    "/TopMenuBar/View/View ignored vars",
-                    metomi.rose.config_editor.SHOULD_SHOW_IGNORED_VARS,
-                ),
-                (
-                    "/TopMenuBar/View/View user-ignored vars",
-                    metomi.rose.config_editor.SHOULD_SHOW_USER_IGNORED_VARS,
-                ),
-                (
-                    "/TopMenuBar/View/View latent vars",
-                    metomi.rose.config_editor.SHOULD_SHOW_LATENT_VARS,
-                ),
-                (
-                    "/TopMenuBar/Metadata/Prefs/View without descriptions",
-                    metomi.rose.config_editor.SHOULD_SHOW_NO_DESCRIPTION,
-                ),
-                (
-                    "/TopMenuBar/Metadata/Prefs/View without help",
-                    metomi.rose.config_editor.SHOULD_SHOW_NO_HELP,
-                ),
-                (
-                    "/TopMenuBar/Metadata/Prefs/View without titles",
-                    metomi.rose.config_editor.SHOULD_SHOW_NO_TITLE,
-                ),
-                (
-                    "/TopMenuBar/View/View ignored pages",
-                    metomi.rose.config_editor.SHOULD_SHOW_IGNORED_PAGES,
-                ),
-                (
-                    "/TopMenuBar/View/View user-ignored pages",
-                    metomi.rose.config_editor.SHOULD_SHOW_USER_IGNORED_PAGES,
-                ),
-                (
-                    "/TopMenuBar/View/View latent pages",
-                    metomi.rose.config_editor.SHOULD_SHOW_LATENT_PAGES,
-                ),
-                (
-                    "/TopMenuBar/View/Flag opt config vars",
-                    metomi.rose.config_editor.SHOULD_SHOW_FLAG_OPT_CONF_VARS,
-                ),
-                (
-                    "/TopMenuBar/View/Flag optional vars",
-                    metomi.rose.config_editor.SHOULD_SHOW_FLAG_OPTIONAL_VARS,
-                ),
-                (
-                    "/TopMenuBar/View/Flag no-metadata vars",
-                    metomi.rose.config_editor.SHOULD_SHOW_FLAG_NO_META_VARS,
-                ),
-                (
-                    "/TopMenuBar/View/View status bar",
-                    metomi.rose.config_editor.SHOULD_SHOW_STATUS_BAR,
-                ),
-                (
-                    "/TopMenuBar/Metadata/Switch off metadata",
-                    self.metadata_off,
-                ),
-            ]
-        )
+        is_toggled = {
+            "/TopMenuBar/View/View fixed vars":
+                metomi.rose.config_editor.SHOULD_SHOW_FIXED_VARS,
+            "/TopMenuBar/View/View ignored vars":
+                metomi.rose.config_editor.SHOULD_SHOW_IGNORED_VARS,
+            "/TopMenuBar/View/View user-ignored vars":
+                metomi.rose.config_editor.SHOULD_SHOW_USER_IGNORED_VARS,
+            "/TopMenuBar/View/View latent vars":
+                metomi.rose.config_editor.SHOULD_SHOW_LATENT_VARS,
+            "/TopMenuBar/Metadata/Prefs/View without descriptions":
+                metomi.rose.config_editor.SHOULD_SHOW_NO_DESCRIPTION,
+            "/TopMenuBar/Metadata/Prefs/View without help":
+                metomi.rose.config_editor.SHOULD_SHOW_NO_HELP,
+            "/TopMenuBar/Metadata/Prefs/View without titles":
+                metomi.rose.config_editor.SHOULD_SHOW_NO_TITLE,
+            "/TopMenuBar/View/View ignored pages":
+                metomi.rose.config_editor.SHOULD_SHOW_IGNORED_PAGES,
+            "/TopMenuBar/View/View user-ignored pages":
+                metomi.rose.config_editor.SHOULD_SHOW_USER_IGNORED_PAGES,
+            "/TopMenuBar/View/View latent pages":
+                metomi.rose.config_editor.SHOULD_SHOW_LATENT_PAGES,
+            "/TopMenuBar/View/Flag opt config vars":
+                metomi.rose.config_editor.SHOULD_SHOW_FLAG_OPT_CONF_VARS,
+            "/TopMenuBar/View/Flag optional vars":
+                metomi.rose.config_editor.SHOULD_SHOW_FLAG_OPTIONAL_VARS,
+            "/TopMenuBar/View/Flag no-metadata vars":
+                metomi.rose.config_editor.SHOULD_SHOW_FLAG_NO_META_VARS,
+            "/TopMenuBar/View/View status bar":
+                metomi.rose.config_editor.SHOULD_SHOW_STATUS_BAR,
+            "/TopMenuBar/Metadata/Switch off metadata":
+                self.metadata_off,
+        }
         for address, action in menu_list:
             widget = self.menubar.uimanager.get_widget(address)
             self.menu_widgets.update({address: widget})
@@ -1043,11 +1011,11 @@ class MainController:
             )
             tab_window.connect(
                 "destroy-event",
-                lambda w, e: self.tab_windows.remove(w) and False,
+                lambda w, e: self.tab_windows.remove(w) and False,  # NOQA: 223
             )
             tab_window.connect(
                 "delete-event",
-                lambda w, e: self.tab_windows.remove(w) and False,
+                lambda w, e: self.tab_windows.remove(w) and False,  # NOQA: 223
             )
         else:
             tab_window = old_window
@@ -1413,7 +1381,7 @@ class MainController:
             metomi.rose.macro.pretty_format_config(config, ignore_error=True)
             try:
                 metomi.rose.config.dump(config, save_path)
-            except (OSError, IOError) as exc:
+            except OSError as exc:
                 metomi.rose.gtk.dialog.run_dialog(
                     metomi.rose.gtk.dialog.DIALOG_TYPE_ERROR,
                     metomi.rose.config_editor.ERROR_SAVE_PATH_FAIL.format(exc),
@@ -1496,7 +1464,7 @@ class MainController:
         try:
             os.mkdir(os.path.dirname(new_path))
             metomi.rose.config.dump(new_config, new_path)
-        except (OSError, IOError) as exc:
+        except OSError as exc:
             text = metomi.rose.config_editor.ERROR_CONFIG_CREATE.format(
                 new_path, type(exc), str(exc)
             )
@@ -1547,7 +1515,7 @@ class MainController:
         if dirpath is not None:
             try:
                 shutil.rmtree(dirpath)
-            except (shutil.Error, OSError, IOError) as exc:
+            except (shutil.Error, OSError) as exc:
                 text = metomi.rose.config_editor.ERROR_CONFIG_DELETE.format(
                     dirpath, type(exc), str(exc)
                 )
@@ -1770,9 +1738,9 @@ class MainController:
             )[0]
             self._get_pagelist()
             page_namespaces = [page.namespace for page in self.pagelist]
-            if config_name in configs:
-                if current_namespace in page_namespaces:
-                    self.view_page(current_namespace, current_id)
+            if (config_name in configs
+               and current_namespace in page_namespaces):
+                self.view_page(current_namespace, current_id)
 
     def load_custom_metadata(self):
         # open metadata dialog, use list() to pass by value
@@ -1845,7 +1813,7 @@ class MainController:
         """Using regex expression, return a matching page and variable."""
         try:
             reg_find = re.compile(expression).search
-        except sre_constants.error as exc:
+        except re.error as exc:
             metomi.rose.gtk.dialog.run_dialog(
                 metomi.rose.gtk.dialog.DIALOG_TYPE_ERROR,
                 metomi.rose.config_editor.ERROR_NOT_REGEX.format(
@@ -2142,7 +2110,11 @@ def spawn_window(
         full_namespaces = []
         for namespace in initial_namespaces:
             exp = re.compile(r"(.*%s?[^\/]+)" % (re.escape(namespace),))
-            for ns in sorted(sorted(ctrl.data.namespace_meta_lookup), key=len):
+            # Sort by alphabetical order first, then by length
+            for ns in sorted(   # NOQA: C414 Necessary sort flagged as not
+                sorted(ctrl.data.namespace_meta_lookup),
+                key=len,
+            ):
                 match = exp.search(ns)
                 if match:
                     full_namespaces.append(match.groups()[0])
@@ -2209,7 +2181,29 @@ def get_number_of_configs(config_directory_path=None):
 def main():
     """Launch from the command line."""
     sys.path.append(os.getenv("ROSE_HOME"))
-    opt_parser = metomi.rose.opt_parse.RoseOptionParser()
+    opt_parser = metomi.rose.opt_parse.RoseOptionParser(
+        usage='rosie graph [OPTIONS] [ID]',
+        description=dedent('''
+        DESCRIPTION
+            Launch the GTK+ GUI to edit a suite or application configuration.
+
+            If a suite contains more than 10 applications then they will only
+            be loaded after startup, on demand.
+        '''),
+        epilog=dedent('''
+        ARGUMENTS
+            PAGE_PATH
+               One or more paths to open on load, pages may be full or partial
+               namespaces e.g. `foo/bar/env` or `env`.
+
+               NOTE: Opens the shortest namespace that matches the provided
+               string.
+
+        ENVIRONMENT VARIABLES
+            optional ROSE_META_PATH
+                Prepend `$ROSE_META_PATH` to the metadata search path.
+        ''')
+    )
     opt_parser.add_my_options(
         "conf_dir",
         "meta_path",
