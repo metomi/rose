@@ -230,8 +230,8 @@ linkcheck_ignore = [
     'https?://linux.die.net/.*',
     'https?://stackoverflow.com/.*',
     'https?://www.gnu.org/.*',
-    'https?://en.wikipedia.org/.*'
-    'https?://upload.wikimedia.org/.*'
+    'https?://en.wikipedia.org/.*',
+    'https?://upload.wikimedia.org/.*',
 ]
 
 
