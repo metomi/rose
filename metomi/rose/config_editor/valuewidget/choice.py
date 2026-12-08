@@ -39,39 +39,43 @@ class ChoicesValueWidget(Gtk.Box):
     set in the metadata. In this case we take a shell command-like
     syntax:
 
-    # NAME
-    #     metomi.rose.config_editor.valuewidget.choice.ChoicesValueWidget
-    #
-    # SYNOPSIS
-    #     metomi.rose...Widget [OPTIONS] [CUSTOM_CHOICE_HINT ...]
-    #
-    # DESCRIPTION
-    #     Represent available choices as a widget.
-    #
-    # OPTIONS
-    #     --all-group=CHOICE
-    #         The CHOICE that includes all other choices.
-    #         For example: ALL, STANDARD
-    #     --choices=CHOICE1[,CHOICE2,CHOICE3...]
-    #         Add a comma-delimited list of choice(s) to the list of
-    #         available choices for the widget.
-    #         This option can be used repeatedly.
-    #     --editable
-    #         Allow custom choices to be entered that are not in choices
-    #     --format=FORMAT
-    #         Specify a different format to convert the list of included
-    #         choices into the variable value.
-    #         The only supported format is "python" which outputs the
-    #         result of repr(my_list) - e.g. VARIABLE=["A", "B"].
-    #         If not specified, the format will default to rose array
-    #         standard e.g. VARIABLE=A, B.
-    #     --guess-groups
-    #         Extrapolate inter-choice dependencies from their names.
-    #         For example, this would guess that "LINUX" would trigger
-    #         "LINUX_QUICK".
-    #
-    # CUSTOM_CHOICE_HINT
-    #     Optional custom choice hints for the user, valid with --editable.
+    NAME
+        metomi.rose.config_editor.valuewidget.choice.ChoicesValueWidget
+
+    SYNOPSIS
+        metomi.rose...Widget [OPTIONS] [CUSTOM_CHOICE_HINT ...]
+
+    DESCRIPTION
+        Represent available choices as a widget.
+
+    OPTIONS
+        --all-group=CHOICE
+            The CHOICE that includes all other choices.
+            For example: ALL, STANDARD
+
+        :kbd:`--choices=CHOICE[,CHOICE,...]`
+            Add a comma-delimited list of choice(s) to the list of
+            available choices for the widget.
+            This option can be used repeatedly.
+
+        --editable
+            Allow custom choices to be entered that are not in choices
+
+        --format=FORMAT
+            Specify a different format to convert the list of included
+            choices into the variable value.
+            The only supported format is "python" which outputs the
+            result of repr(my_list) - e.g. VARIABLE=["A", "B"].
+            If not specified, the format will default to rose array
+            standard e.g. VARIABLE=A, B.
+
+        --guess-groups
+            Extrapolate inter-choice dependencies from their names.
+            For example, this would guess that "LINUX" would trigger
+            "LINUX_QUICK".
+
+    CUSTOM_CHOICE_HINT
+        Optional custom choice hints for the user, valid with ``--editable``.
     """
 
     OPTIONS = {
