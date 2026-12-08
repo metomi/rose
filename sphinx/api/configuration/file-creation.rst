@@ -28,7 +28,7 @@ root directory to install file targets with a relative path:
       :opt git: The Git scheme. The location is complex due to Git semantics.
          It must have the scheme ``git`` and be of the form
          ``git:REPOSITORY_URL::PATHSPEC::TREEISH``:
-         
+
          * ``REPOSITORY_URL`` should
            be a Git repository URI which may itself have a scheme ``ssh``,
            ``git``, ``https``, or be of the form ``HOST:PATH``, or ``PATH`` for
@@ -80,7 +80,7 @@ root directory to install file targets with a relative path:
       path in a version control system, or a path to a plain file. The
       :rose:conf:`schemes` setting can be used to help the system to do
       the right thing. The syntax is as follows:
-      
+
       .. code-block:: rose
 
          schemes=PATTERN-1=SCHEME-1
@@ -121,6 +121,8 @@ root directory to install file targets with a relative path:
          * When installing files, broken symbolic links are rejected.
          * When installing directories containing broken symlinks
            they will be copied.
+         * When installing directories any hidden files or directories
+           (starting with a ``.``) are skipped.
 
    .. rose:conf:: file:TARGET
 
@@ -143,12 +145,12 @@ root directory to install file targets with a relative path:
             can be used to specify an optional source. E.g.
             ``source=namelist:foo (namelist:bar)`` would allow
             ``namelist:bar`` to be missing or ignored without an error.
- 
+
          .. note::
 
             File creation can be triggered with use of the metadata triggers. An
-            example can be found :ref:`here <trigger-file-creation>`. 
-      
+            example can be found :ref:`here <trigger-file-creation>`.
+
       .. rose:conf:: checksum
 
          The expected MD5 checksum of the target. If specified, the file
