@@ -53,7 +53,7 @@ class ChoicesValueWidget(Gtk.Box):
             The CHOICE that includes all other choices.
             For example: ALL, STANDARD
 
-        :kbd:`--choices=CHOICE[,CHOICE,...]`
+        --choices=CHOICES
             Add a comma-delimited list of choice(s) to the list of
             available choices for the widget.
             This option can be used repeatedly.
