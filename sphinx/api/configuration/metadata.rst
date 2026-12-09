@@ -749,6 +749,8 @@ The metadata options for a configuration fall into four categories:
 
            macro=fib.Fibonacci.validate
 
+      .. _rose-meta-widget:
+
       .. rose:conf:: widget[gui-application]
 
          Indicate that the gui-application (e.g.
