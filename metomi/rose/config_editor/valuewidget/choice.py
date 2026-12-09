@@ -33,7 +33,7 @@ from functools import cmp_to_key
 
 
 class ChoicesValueWidget(Gtk.Box):
-    """This represents a value as actual/available choices.
+    """Allows selecting a subset of available choices.
 
     Arguments are standard, except for the custom arg_str argument,
     set in the metadata. In this case we take a shell command-like
