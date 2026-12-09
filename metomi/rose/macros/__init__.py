@@ -21,12 +21,13 @@ Module to contain internal system macros for operating on a configuration.
 import metomi.rose.macro
 from . import compulsory
 from . import duplicate
+from . import format
 from . import rule
 from . import trigger
 from . import value
 
 
-MODULES = [compulsory, duplicate, rule, trigger, value]
+MODULES = [compulsory, duplicate, format, rule, trigger, value]
 
 
 class DefaultTransforms(metomi.rose.macro.MacroTransformerCollection):
