@@ -749,11 +749,13 @@ The metadata options for a configuration fall into four categories:
 
            macro=fib.Fibonacci.validate
 
+      .. _rose-meta-widget:
+
       .. rose:conf:: widget[gui-application]
 
          Indicate that the gui-application (e.g.
          :ref:`command-rose-config-edit`) should use a special widget to display
-         this setting.
+         this setting. For a list of available widgets see :doc:`config-edit-widgets`.
 
          E.g. If we want to use a slider instead of an entry box for a floating
          point real number.

@@ -24,7 +24,10 @@ import metomi.rose.config_editor
 
 
 class RadioButtonsValueWidget(Gtk.Box):
-    """This is a class to represent a value as radio buttons."""
+    """A widget providing radio buttons for a set of variable values.
+
+    It needs to have some allowed values set in the variable metadata.
+    """
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):
         super(RadioButtonsValueWidget, self).__init__(spacing=0)

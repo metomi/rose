@@ -37,7 +37,10 @@ ENV_COLOUR_RGBA = Gdk.RGBA(
 
 
 class RawValueWidget(Gtk.Box):
-    """This class generates a basic entry widget for an unformatted value."""
+    """A basic text entry widget for an unformatted value.
+    
+    The input is stored as displayed, with no transformation.
+    """
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):
         super(RawValueWidget, self).__init__(homogeneous=False, spacing=0)
@@ -105,7 +108,7 @@ class RawValueWidget(Gtk.Box):
 
 
 class TextMultilineValueWidget(Gtk.Box):
-    """This class displays text with multiple lines."""
+    """A basic text entry widget with support for multiple lines."""
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):
         super(TextMultilineValueWidget, self).__init__(

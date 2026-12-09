@@ -33,45 +33,123 @@ from functools import cmp_to_key
 
 
 class ChoicesValueWidget(Gtk.Box):
-    """This represents a value as actual/available choices.
+    """A complex widget for selecting a subset of available choices.
 
     Arguments are standard, except for the custom arg_str argument,
     set in the metadata. In this case we take a shell command-like
     syntax:
 
-    # NAME
-    #     metomi.rose.config_editor.valuewidget.choice.ChoicesValueWidget
-    #
-    # SYNOPSIS
-    #     metomi.rose...Widget [OPTIONS] [CUSTOM_CHOICE_HINT ...]
-    #
-    # DESCRIPTION
-    #     Represent available choices as a widget.
-    #
-    # OPTIONS
-    #     --all-group=CHOICE
-    #         The CHOICE that includes all other choices.
-    #         For example: ALL, STANDARD
-    #     --choices=CHOICE1[,CHOICE2,CHOICE3...]
-    #         Add a comma-delimited list of choice(s) to the list of
-    #         available choices for the widget.
-    #         This option can be used repeatedly.
-    #     --editable
-    #         Allow custom choices to be entered that are not in choices
-    #     --format=FORMAT
-    #         Specify a different format to convert the list of included
-    #         choices into the variable value.
-    #         The only supported format is "python" which outputs the
-    #         result of repr(my_list) - e.g. VARIABLE=["A", "B"].
-    #         If not specified, the format will default to rose array
-    #         standard e.g. VARIABLE=A, B.
-    #     --guess-groups
-    #         Extrapolate inter-choice dependencies from their names.
-    #         For example, this would guess that "LINUX" would trigger
-    #         "LINUX_QUICK".
-    #
-    # CUSTOM_CHOICE_HINT
-    #     Optional custom choice hints for the user, valid with --editable.
+    NAME
+        metomi.rose.config_editor.valuewidget.choice.ChoicesValueWidget
+
+    SYNOPSIS
+        metomi.rose...Widget [OPTIONS] [CUSTOM_CHOICE_HINT ...]
+
+    DESCRIPTION
+        Represent available choices as a widget.
+        Multiple choices may be chosen,
+        and will be stored as a comma-delimited or python list.
+
+    OPTIONS
+        --all-group=CHOICE
+            A special choice that implies all other choices.
+            For example: ALL, STANDARD
+
+            ``--guess-groups`` must also be used for this to have any effect,
+            and the specified choice should be included in the ``--choices``
+            list to be discoverable.
+
+            The dependent values are **not** included in the stored variable,
+            so downstream code should enable them itself.
+
+        --choices=CHOICES
+            Add a comma-delimited list of choice(s) to the list of
+            available choices for the widget.
+            This option can be used repeatedly.
+
+        --editable
+            Allow custom choices to be entered that are not in choices.
+            Value hints can be specified with CUSTOM_CHOICE_HINT.
+
+        --format=FORMAT
+            Specify a different format to convert the list of included choices
+            into the variable value.
+
+            The only supported format is "python" which outputs the result of
+            repr(my_list) - e.g. VARIABLE=["A", "B"]. If not specified, the
+            format will default to rose array standard e.g. VARIABLE=A, B.
+
+        --guess-groups
+            Visually enable dependent choices when a choice is enabled.
+            Inter-choice dependencies are guessed based on the choice name
+            containing an enabled choice's name as a substring.
+
+            While they are displayed as ticked, the dependent choices **are not
+            stored in the list of choices**.
+            Downstream code should interpret the presence of a grouping choice
+            name to mean the same as enabling all the choices individually.
+
+            For example, this would guess that including "WIND" would also
+            include "wind_speed" and "wind_direction" and display as such,
+            though only "wind" would actually be stored in the configuration.
+
+        CUSTOM_CHOICE_HINT
+            Optional custom choice hints for the user,
+            valid with ``--editable``.
+            These are displayed as options in a dropdown.
+
+    EXAMPLES
+        Specify choices with the ``--choices`` option::
+
+            [template variables=my_choices]
+            description=A variable using a choice widget.
+            length=:
+            widget[rose-config-edit]=rose.config_editor.valuewidget.choice.ChoicesValueWidget
+                                    =--choices=apple,pear,grapefruit
+
+        This produces a widget allowing selecting choices from a pre-defined
+        list. The choices are stored as a comma-separated array. Choices can be
+        deselected either by unchecking the checkbox or by right-clicking and
+        selecting "Remove from list".
+
+        If you want to also allow custom values you can use the ``--editable``
+        option. This allows inputting custom values, for which hints can be
+        provided as whitespace separated positional arguments::
+
+            [template variables=my_editable_choices]
+            description=A python list variable using an editable choice widget.
+            type=python_list
+            widget[rose-config-edit]=rose.config_editor.valuewidget.choice.ChoicesValueWidget
+                                    =--format=python
+                                    =--choices=apple,pear,grapefruit
+                                    =--editable
+                                    =banana blackberry dragonfruit
+                                    =pineapple strawberry satsuma
+
+        The ``--guess-groups`` option can be used to visually enable dependent
+        choices. This is useful for having an easy option of enabling a whole
+        category of choices, while still allowing fine-grained control when
+        needed. For example::
+
+            [template variables=my_grouped_choices]
+            description=Guessing grouping within a choice widget.
+            length=:
+            widget[rose-config-edit]=rose.config_editor.valuewidget.choice.ChoicesValueWidget
+                                    =--choices=temp,air_temp,surface_temp,wind,wind_speed,wind_direction
+                                    =--guess-groups
+        
+        The ``--all-group`` option can be used in conjunction with
+        ``--guess-groups`` to specify a choice that implies all others.
+        This is useful for providing an option to enable all choices or to
+        provide a standard list of choices::
+
+            [template variables=my_choices_all]
+            description=An ALL choice that implies all listed choices.
+            length=:
+            widget[rose-config-edit]=rose.config_editor.valuewidget.choice.ChoicesValueWidget
+                                    =--all-group=ALL
+                                    =--choices=ALL,apple,grapefruit,pear
+                                    =--guess-groups
     """
 
     OPTIONS = {
