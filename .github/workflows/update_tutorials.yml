@@ -34,7 +34,7 @@ jobs:
           path: cylc-flow
 
       - name: Configure Git
-        uses: cylc/release-actions/configure-git@v1
+        uses: cylc/release-actions/configure-git@v2
 
       - name: Update tutorials
         run: |
