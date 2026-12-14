@@ -14,7 +14,7 @@ on:
 
 jobs:
   sync:
-    uses: cylc/release-actions/.github/workflows/branch-sync.yml@v1
+    uses: cylc/release-actions/.github/workflows/branch-sync.yml@v2
     with:
       head_branch: ${{ inputs.head_branch }}
       ignore_branches: 2019.01.x
