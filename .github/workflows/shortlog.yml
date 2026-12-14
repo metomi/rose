@@ -19,4 +19,4 @@ jobs:
           fetch-depth: 0  # need to fetch all commits to check contributors
 
       - name: Check CONTRIBUTING.md
-        uses: cylc/release-actions/check-shortlog@v1
+        uses: cylc/release-actions/check-shortlog@v2

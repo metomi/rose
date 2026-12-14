@@ -83,7 +83,7 @@ jobs:
           mypy
 
       - name: Towncrier - draft changelog
-        uses: cylc/release-actions/towncrier-draft@v1
+        uses: cylc/release-actions/towncrier-draft@v2
 
   test:
     runs-on: ${{ matrix.os }}
@@ -124,7 +124,7 @@ jobs:
             python-ldap
 
       - name: Patch DNS
-        uses: cylc/release-actions/patch-dns@v1
+        uses: cylc/release-actions/patch-dns@v2
 
       - name: Brew Install
         if: startsWith(matrix.os, 'macos')
@@ -139,10 +139,10 @@ jobs:
           __HERE__
 
       - name: Configure git  # Configure Git for Git dependent tests.
-        uses: cylc/release-actions/configure-git@v1
+        uses: cylc/release-actions/configure-git@v2
 
       - name: Install
-        uses: cylc/release-actions/install-cylc-components@v1
+        uses: cylc/release-actions/install-cylc-components@v2
         with:
           branch: ${{ inputs.rose_ref || '' }}
           cylc_flow: true
@@ -245,7 +245,7 @@ jobs:
             gtk3>=3.24.43
 
       - name: Install
-        uses: cylc/release-actions/install-cylc-components@v1
+        uses: cylc/release-actions/install-cylc-components@v2
         with:
           branch: ${{ inputs.rose_ref || '' }}
           cylc_flow: true
