@@ -40,6 +40,8 @@ class RawValueWidget(Gtk.Box):
     """A basic text entry widget for an unformatted value.
     
     The input is stored as displayed, with no transformation.
+
+    This is the default widget when no other type applies.
     """
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):
@@ -108,7 +110,11 @@ class RawValueWidget(Gtk.Box):
 
 
 class TextMultilineValueWidget(Gtk.Box):
-    """A basic text entry widget with support for multiple lines."""
+    """A basic text entry widget with support for multiple lines.
+
+    This is the default widget for settings containing multiple lines
+    or ``type=str_multi``.
+    """
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):
         super(TextMultilineValueWidget, self).__init__(

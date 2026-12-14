@@ -27,7 +27,10 @@ import metomi.rose.variable
 
 
 class HintsValueWidget(Gtk.Box):
-    """Widget for text entry with value-hints as you type."""
+    """Widget for text entry with value-hints as you type.
+
+    This is the default widget when ``value-hints=`` is specified.
+    """
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):
         super(HintsValueWidget, self).__init__(homogeneous=False, spacing=0)

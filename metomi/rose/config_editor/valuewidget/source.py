@@ -38,6 +38,9 @@ class SourceValueWidget(Gtk.Box):
     arg_str. This is used for search and getting and updating the
     available sections.
 
+    This is the default widget for ``type=file``.
+
+    TODO: Document arg_str.
     """
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):

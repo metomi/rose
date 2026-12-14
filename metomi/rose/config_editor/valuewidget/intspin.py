@@ -26,7 +26,10 @@ import metomi.rose.config_editor
 
 
 class IntSpinButtonValueWidget(Gtk.Box):
-    """A widget to represent an integer with a spin button."""
+    """A widget to represent an integer with a spin button.
+
+    This is the default widget for ``type=integer``.
+    """
 
     WARNING_MESSAGE = "Warning:\n  variable value: {0}\n  widget value: {1}"
 

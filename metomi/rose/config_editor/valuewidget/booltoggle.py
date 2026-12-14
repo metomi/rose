@@ -24,7 +24,11 @@ import metomi.rose
 
 
 class BoolToggleValueWidget(Gtk.Box):
-    """Widget producing a 'true' and 'false' labelled toggle button."""
+    """Widget producing a 'true' and 'false' labelled toggle button.
+
+    This is the default widget for ``type=logical``, ``type=boolean``,
+    and ``type=python_boolean``.
+    """
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):
         super(BoolToggleValueWidget, self).__init__(

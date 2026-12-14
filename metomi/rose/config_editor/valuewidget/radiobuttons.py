@@ -27,6 +27,8 @@ class RadioButtonsValueWidget(Gtk.Box):
     """A widget providing radio buttons for a set of variable values.
 
     It needs to have some allowed values set in the variable metadata.
+
+    This is the default widget for ``values=`` with 4 or fewer options.
     """
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):

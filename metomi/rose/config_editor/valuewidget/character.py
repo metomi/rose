@@ -24,9 +24,11 @@ from metomi.rose import META_PROP_TYPE
 
 
 class QuotedTextValueWidget(Gtk.Box):
-    """Widget for 'character' and 'quoted' types in an entry.
-    
+    """Text entry widget.
+
     The value is stored quoted, but displayed without quotes.
+
+    This is the default widget for ``type=character`` and ``type=quoted``.
     """
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):

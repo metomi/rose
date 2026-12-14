@@ -22,7 +22,13 @@ from gi.repository import Gtk
 
 
 class MetaValueWidget(Gtk.Box):
-    """This class generates an entry and button for a metadata flag value."""
+    """This widget generates an entry and button for a metadata flag value.
+
+    It primarily exists to power rosie, as the apply button does not make
+    sense for use-configured settings.
+
+    This is the default widget for ``type=meta``.
+    """
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):
         super(MetaValueWidget, self).__init__(homogeneous=False, spacing=0)

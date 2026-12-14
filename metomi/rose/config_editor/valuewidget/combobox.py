@@ -27,6 +27,8 @@ class ComboBoxValueWidget(Gtk.Box):
     """A widget providing a combo box for a set of variable values.
 
     It needs to have some allowed values set in the variable metadata.
+
+    This is the default widget for ``values=`` with more than 4 options.
     """
 
     FRAC_X_ALIGN = 0.9

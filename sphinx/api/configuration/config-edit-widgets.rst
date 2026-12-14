@@ -28,20 +28,38 @@ setting, but this may be overridden with the
     :alt: Dropdown selector box widget.
 
 .. autoclass:: metomi.rose.config_editor.valuewidget.files.FileChooserValueWidget
-
-.. autoclass:: metomi.rose.config_editor.valuewidget.files.FileEditorValueWidget
+.. image:: img/file-chooser-widget.png
+    :alt: File path entry with buttons for opening a file chooser
+          and editing the specified file.
 
 .. autoclass:: metomi.rose.config_editor.valuewidget.intspin.IntSpinButtonValueWidget
-.. image:: img/dropdown-widget.png
+.. image:: img/int-spinbox-widget.png
     :alt: Numeric entry box widget.
 
 .. autoclass:: metomi.rose.config_editor.valuewidget.meta.MetaValueWidget
+.. image:: img/meta-widget.png
+    :alt: Text entry widget with apply button.
 
 .. autoclass:: metomi.rose.config_editor.valuewidget.radiobuttons.RadioButtonsValueWidget
 .. image:: img/radiobuttons-widget.png
     :alt: Radio button widget.
 
+
+
+
+.. TODO
 .. autoclass:: metomi.rose.config_editor.valuewidget.source.SourceValueWidget
+.. image:: img/source-widget.png
+    :alt: Text entry widget with apply button.
+
+Use with ``type=file``. Produces a widget where a list of files can be added,
+with a button to open a graphical file selector as well as open the specified
+file in a text editor.
+
+Possibly also has other functionality yet to be discovered, as it seems to take
+arguments.
+
+
 
 .. autoclass:: metomi.rose.config_editor.valuewidget.text.RawValueWidget
 .. image:: img/raw-widget.png
@@ -54,3 +72,6 @@ setting, but this may be overridden with the
 .. autoclass:: metomi.rose.config_editor.valuewidget.valuehints.HintsValueWidget
 .. image:: img/value-hints-widget.png
     :alt: Text entry widget with value hints.
+
+
+.. TODO: Array widgets?
