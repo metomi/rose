@@ -33,3 +33,7 @@ metadata option.
           In the second example custom values can be provided.
           In the third example enabling temp also enables air_temp and surface_temp.
           In the fourth example enabling ALL enables all other choices.
+
+.. autoclass:: metomi.rose.config_editor.valuewidget.combobox.ComboBoxValueWidget
+.. image:: img/dropdown-widget.png
+    :alt: Dropdown selector box widget.
