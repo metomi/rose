@@ -50,3 +50,7 @@ metadata option.
 .. autoclass:: metomi.rose.config_editor.valuewidget.meta.MetaValueWidget
 .. image:: img/meta-widget.png
     :alt: Text entry widget with apply button.
+
+.. autoclass:: metomi.rose.config_editor.valuewidget.radiobuttons.RadioButtonsValueWidget
+.. image:: img/radiobuttons-widget.png
+    :alt: Radio button widget.
