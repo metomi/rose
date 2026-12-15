@@ -28,7 +28,13 @@ import metomi.rose.gtk.util
 
 
 class FileChooserValueWidget(Gtk.Box):
-    """This class displays a path, with an open dialog to define a new one."""
+    """This widget displays a path, with an open dialog to define a new one.
+
+    Also provides a button to open the displayed path in an editor.
+
+    Used internally by SourceValueWidget, but also makes sense as a standalone
+    widget for selecting a local file.
+    """
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):
         super(FileChooserValueWidget, self).__init__(
@@ -102,7 +108,11 @@ class FileChooserValueWidget(Gtk.Box):
 
 
 class FileEditorValueWidget(Gtk.Box):
-    """This class creates a button that launches an editor for a file path."""
+    """This widget creates a button that launches an editor for a file path.
+
+    Used internally by FileChooserValueWidget. It does not make sense on its
+    own, as it does not display the current value or allow it to be changed.
+    """
 
     FILE_PROTOCOL = "file://{0}"
 

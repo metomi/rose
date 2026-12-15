@@ -37,3 +37,8 @@ metadata option.
 .. autoclass:: metomi.rose.config_editor.valuewidget.combobox.ComboBoxValueWidget
 .. image:: img/dropdown-widget.png
     :alt: Dropdown selector box widget.
+
+.. autoclass:: metomi.rose.config_editor.valuewidget.files.FileChooserValueWidget
+.. image:: img/file-chooser-widget.png
+    :alt: File path entry with buttons for opening a file chooser
+          and editing the specified file.
