@@ -63,3 +63,6 @@ metadata option.
 .. image:: img/multiline-raw-widget.png
     :alt: Raw multi-line text input widget.
 
+.. autoclass:: metomi.rose.config_editor.valuewidget.valuehints.HintsValueWidget
+.. image:: img/value-hints-widget.png
+    :alt: Text entry widget with value hints.
