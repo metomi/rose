@@ -17,3 +17,7 @@ metadata option.
 .. image:: img/spaced-list-widget.png
     :alt: List widget of plain values.
           It has controls for adding, removing, and re-ordering values.
+
+.. autoclass:: metomi.rose.config_editor.valuewidget.booltoggle.BoolToggleValueWidget
+.. image:: img/bool-widget.png
+    :alt: Boolean toggle button widget.
