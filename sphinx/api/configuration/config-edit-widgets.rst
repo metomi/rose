@@ -46,3 +46,7 @@ metadata option.
 .. autoclass:: metomi.rose.config_editor.valuewidget.intspin.IntSpinButtonValueWidget
 .. image:: img/int-spinbox-widget.png
     :alt: Numeric entry box widget.
+
+.. autoclass:: metomi.rose.config_editor.valuewidget.meta.MetaValueWidget
+.. image:: img/meta-widget.png
+    :alt: Text entry widget with apply button.
