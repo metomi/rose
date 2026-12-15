@@ -21,3 +21,7 @@ metadata option.
 .. autoclass:: metomi.rose.config_editor.valuewidget.booltoggle.BoolToggleValueWidget
 .. image:: img/bool-widget.png
     :alt: Boolean toggle button widget.
+
+.. autoclass:: metomi.rose.config_editor.valuewidget.character.QuotedTextValueWidget
+.. image:: img/quoted-widget.png
+    :alt: Text entry widget not showing quotes.
