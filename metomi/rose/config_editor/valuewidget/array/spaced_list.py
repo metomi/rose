@@ -28,7 +28,12 @@ import metomi.rose.variable
 
 
 class SpacedListValueWidget(Gtk.Box):
-    """This is a class to represent a list separated by spaces."""
+    """Widget to represent a list separated by spaces.
+
+    It provides controls for adding, removing, and re-ordering values.
+
+    This is the default widget for ``type=python_list``.
+    """
 
     TIP_ADD = "Add array element"
     TIP_DEL = "Remove array element"

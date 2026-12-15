@@ -33,7 +33,7 @@ class FileChooserValueWidget(Gtk.Box):
     Also provides a button to open the displayed path in an editor.
 
     Used internally by SourceValueWidget, but also makes sense as a standalone
-    widget. (Arguably as a more sensible file-selection widget.)
+    widget for selecting a local file.
     """
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):

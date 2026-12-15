@@ -29,7 +29,13 @@ import metomi.rose.variable
 
 
 class PythonListValueWidget(Gtk.Box):
-    """This is a class to represent a Python-compatible list format."""
+    """Widget to represent a Python-compatible list format.
+
+    It provides controls for adding, removing, and re-ordering values.
+    The list and its values must be valid python literals.
+
+    This is the default widget for ``type=python_list``.
+    """
 
     TIP_ADD = "Add array element"
     TIP_DEL = "Remove array element"

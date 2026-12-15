@@ -3,9 +3,20 @@ Rose Config-Edit Value Widgets
 
 Widgets available to use for controlling settings values in
 :ref:`command-rose-config-edit`.
-An appropriate widget is picked based on the declared :rose:conf:`type` of the
-setting, but this may be overridden with the
-:rose:conf:`widget[gui-application]` metadata option.
+An appropriate widget is picked based on the declared
+:rose:conf:`rose-meta.conf[SETTING]type` of the setting, but this may be
+overridden with the :rose:conf:`rose-meta.conf[SETTING]widget[gui-application]`
+metadata option.
+
+.. autoclass:: metomi.rose.config_editor.valuewidget.array.python_list.PythonListValueWidget
+.. image:: img/python-list-widget.png
+    :alt: List widget containing python literal values.
+          It has controls for adding, removing, and re-ordering values.
+
+.. autoclass:: metomi.rose.config_editor.valuewidget.array.spaced_list.SpacedListValueWidget
+.. image:: img/spaced-list-widget.png
+    :alt: List widget of plain values.
+          It has controls for adding, removing, and re-ordering values.
 
 .. autoclass:: metomi.rose.config_editor.valuewidget.booltoggle.BoolToggleValueWidget
 .. image:: img/bool-widget.png
@@ -44,23 +55,6 @@ setting, but this may be overridden with the
 .. image:: img/radiobuttons-widget.png
     :alt: Radio button widget.
 
-
-
-
-.. TODO
-.. autoclass:: metomi.rose.config_editor.valuewidget.source.SourceValueWidget
-.. image:: img/source-widget.png
-    :alt: Text entry widget with apply button.
-
-Use with ``type=file``. Produces a widget where a list of files can be added,
-with a button to open a graphical file selector as well as open the specified
-file in a text editor.
-
-Possibly also has other functionality yet to be discovered, as it seems to take
-arguments.
-
-
-
 .. autoclass:: metomi.rose.config_editor.valuewidget.text.RawValueWidget
 .. image:: img/raw-widget.png
     :alt: Raw text input widget.
@@ -72,6 +66,3 @@ arguments.
 .. autoclass:: metomi.rose.config_editor.valuewidget.valuehints.HintsValueWidget
 .. image:: img/value-hints-widget.png
     :alt: Text entry widget with value hints.
-
-
-.. TODO: Array widgets?
