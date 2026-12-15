@@ -54,3 +54,12 @@ metadata option.
 .. autoclass:: metomi.rose.config_editor.valuewidget.radiobuttons.RadioButtonsValueWidget
 .. image:: img/radiobuttons-widget.png
     :alt: Radio button widget.
+
+.. autoclass:: metomi.rose.config_editor.valuewidget.text.RawValueWidget
+.. image:: img/raw-widget.png
+    :alt: Raw text input widget.
+
+.. autoclass:: metomi.rose.config_editor.valuewidget.text.TextMultilineValueWidget
+.. image:: img/multiline-raw-widget.png
+    :alt: Raw multi-line text input widget.
+
