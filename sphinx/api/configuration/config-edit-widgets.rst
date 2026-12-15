@@ -42,3 +42,7 @@ metadata option.
 .. image:: img/file-chooser-widget.png
     :alt: File path entry with buttons for opening a file chooser
           and editing the specified file.
+
+.. autoclass:: metomi.rose.config_editor.valuewidget.intspin.IntSpinButtonValueWidget
+.. image:: img/int-spinbox-widget.png
+    :alt: Numeric entry box widget.
