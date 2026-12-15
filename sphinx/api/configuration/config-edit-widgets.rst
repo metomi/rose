@@ -25,3 +25,11 @@ metadata option.
 .. autoclass:: metomi.rose.config_editor.valuewidget.character.QuotedTextValueWidget
 .. image:: img/quoted-widget.png
     :alt: Text entry widget not showing quotes.
+
+.. autoclass:: metomi.rose.config_editor.valuewidget.choice.ChoicesValueWidget
+.. image:: img/choices-widget.png
+    :alt: Widget with an included column of choices with checkboxes.
+          Checked items are included in the included column.
+          In the second example custom values can be provided.
+          In the third example enabling temp also enables air_temp and surface_temp.
+          In the fourth example enabling ALL enables all other choices.
