@@ -26,6 +26,8 @@ tests 1
 SOURCE_REPO="${TEST_DIR}/repo"
 mkdir -p "${SOURCE_REPO}"
 git -C "${SOURCE_REPO}" init --quiet --initial-branch=main
+git -C "${SOURCE_REPO}" config --local user.name 'name'
+git -C "${SOURCE_REPO}" config --local user.email 'name@example.com'
 touch "${SOURCE_REPO}/foo"
 touch "${SOURCE_REPO}/bar"
 git -C "${SOURCE_REPO}" add .

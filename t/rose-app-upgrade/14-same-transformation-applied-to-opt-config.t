@@ -25,7 +25,11 @@
 #-------------------------------------------------------------------------------
 tests 4
 rsync -vr "$TEST_SOURCE_DIR/$TEST_KEY_BASE/" .
-run_pass "${TEST_KEY_BASE}-init" git init '.'; git add '.'; git commit -m '.'
+run_pass "${TEST_KEY_BASE}-init" git init  --quiet --initial-branch=main ; \
+                                 git config --local user.name 'name' ; \
+                                 git config --local user.email 'name@example.com' ; \
+                                 git add . ; \
+                                 git commit -m 'message'
 run_pass "${TEST_KEY_BASE}-upgrade" \
   rose app-upgrade \
     -a -y --debug --verbose \

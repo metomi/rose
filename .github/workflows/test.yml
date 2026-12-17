@@ -138,9 +138,6 @@ jobs:
           export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
           __HERE__
 
-      - name: Configure git  # Configure Git for Git dependent tests.
-        uses: cylc/release-actions/configure-git@v1
-
       - name: Install
         uses: cylc/release-actions/install-cylc-components@v1
         with:
