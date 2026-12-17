@@ -123,7 +123,7 @@ A suite directory may contain the following:
       version control commands (e.g, ``git``) may be used in these templates,
       e.g, to determine commit hashes or branch names.
 
-      Executables located within the workflow's ``lib/python`` directory will
+      Executables located within the workflow's ``bin`` directory will
       be added to ``$PATH`` before these configs are evaluated so can be used
       within the sub-shells.
 
