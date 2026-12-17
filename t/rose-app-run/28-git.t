@@ -28,7 +28,9 @@ mkdir $TEST_DIR/hellorepo/fruit
 echo "Octavia" >$TEST_DIR/hellorepo/fruit/raspberry.txt
 START_PWD=$PWD
 cd $TEST_DIR/hellorepo
-git init -q
+git init --quiet --initial-branch=main
+git config --local user.name 'name'
+git config --local user.email 'name@example.com'
 git add .
 git commit -m "Initial import" >/dev/null
 MAIN_BRANCH=$(git branch --show-current) # main or master

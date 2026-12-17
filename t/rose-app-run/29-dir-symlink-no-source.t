@@ -48,7 +48,9 @@ file_grep_fail "${TEST_KEY_BASE}-rsync.err" \
     "${TEST_KEY_BASE}-rsync.err"
 
 # Turn the source file into a Git repo and try to use the git file-handler:
-git -C ${TEST_DIR}/source init
+git -C ${TEST_DIR}/source init --quiet --initial-branch=main
+git -C ${TEST_DIR}/source config --local user.name 'name'
+git -C ${TEST_DIR}/source config --local user.email 'name@example.com'
 git -C ${TEST_DIR}/source add .
 git -C ${TEST_DIR}/source commit -a -m "my_commit"
 sed -i 'sXsource=.*Xsource=git:../source::./::HEADX' ../config/rose-app.conf
