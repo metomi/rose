@@ -32,12 +32,15 @@ from functools import cmp_to_key
 
 
 class SourceValueWidget(Gtk.Box):
-    """This class generates a special widget for the file source variable.
+    """A special widget for the file source variable.
 
     It cheats by passing in a special VariableOperations instance as
     arg_str. This is used for search and getting and updating the
     available sections.
 
+    This is the default widget for
+    :rose:conf:`rose-meta.conf[SETTING]type=file`, though it primarily exists
+    for controlling rose file creation mode.
     """
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):

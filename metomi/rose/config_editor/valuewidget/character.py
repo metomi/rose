@@ -25,7 +25,14 @@ from metomi.rose.config_editor.valuewidget.array import wrap
 
 
 class QuotedTextValueWidget(wrap.EntryFit):
-    """This class represents 'character' and 'quoted' types in an entry."""
+    """Text entry widget.
+
+    The value is stored quoted, but displayed without quotes.
+
+    This is the default widget for
+    :rose:conf:`rose-meta.conf[SETTING]type=character` and
+    :rose:conf:`rose-meta.conf[SETTING]type=quoted`.
+    """
 
     def __init__(self, value, metadata, set_value, hook, arg_str=None):
         super(QuotedTextValueWidget, self).__init__(
