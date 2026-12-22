@@ -28,10 +28,12 @@ mkdir $TEST_DIR/hellorepo/fruit
 echo "Octavia" >$TEST_DIR/hellorepo/fruit/raspberry.txt
 START_PWD=$PWD
 cd $TEST_DIR/hellorepo
-git init -q
+MAIN_BRANCH=main
+git init --quiet --initial-branch=$MAIN_BRANCH
+git config --local user.name 'name'
+git config --local user.email 'name@example.com'
 git add .
 git commit -m "Initial import" >/dev/null
-MAIN_BRANCH=$(git branch --show-current) # main or master
 COMMITHASH1=$(git rev-parse HEAD)
 git tag -a v1.0 -m "Version 1 tagged"
 git checkout -q -b branch1
