@@ -22,6 +22,7 @@ from tempfile import mkstemp
 
 from metomi.rose.apps.rose_arch_compressions import (
     RoseArchCompressor,
+    RoseArchCompressThreadsError,
 )
 
 from metomi.rose.apps.rose_arch_compressions.rose_arch_gzip import RoseArchGzip
@@ -44,12 +45,18 @@ class RoseArchTar(RoseArchCompressor):
     }
 
     @classmethod
+    def supports_threads(cls, scheme=None):
+        """Return True if this compressor can use multiple threads."""
+        compressor = cls.COMPRESSORS.get(scheme)
+        return compressor is not None and compressor.supports_threads()
+
+    @classmethod
     def check_available(cls, scheme=None):
         compressor = cls.COMPRESSORS.get(scheme)
         if compressor is not None:
             compressor.check_available()
 
-    def compress_sources(self, target, work_dir):
+    def compress_sources(self, target, work_dir, threads=1):
         """Create a tar archive of all files in target.
 
         Use work_dir to dump results.
@@ -58,6 +65,10 @@ class RoseArchTar(RoseArchCompressor):
         to avoid needing to write the intermediate results.
         """
         compressor = self.COMPRESSORS.get(target.compress_scheme)
+        if threads != 1 and (
+            compressor is None or not compressor.supports_threads()
+        ):
+            raise RoseArchCompressThreadsError()
         sources = list(target.sources.values())
         if len(sources) == 1 and sources[0].path.endswith(
             f".{target.compress_scheme}"
@@ -87,5 +98,5 @@ class RoseArchTar(RoseArchCompressor):
             )
             os.close(fdsec)
             target.work_source_path = work_path
-            compressor.compress(self.app_runner, tar_name, work_path)
+            compressor.compress(self.app_runner, tar_name, work_path, threads)
             self.app_runner.fs_util.delete(tar_name)

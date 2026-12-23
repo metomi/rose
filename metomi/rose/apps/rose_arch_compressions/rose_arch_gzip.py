@@ -34,7 +34,7 @@ class RoseArchGzip(RoseArchCompressor):
     SCHEMES = ["gz", "gzip"]
 
     @classmethod
-    def compress(cls, app_runner, in_path, out_path):
+    def compress(cls, app_runner, in_path, out_path, threads=1):
         """Compress "in_path" into "out_path" with the gzip CLI."""
         command = f"gzip -c {quote(in_path)} > {quote(out_path)}"
         app_runner.popen.run_simple(command, shell=True)

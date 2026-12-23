@@ -23,16 +23,27 @@ subclass of RoseArchCompressor that implements its compression strategy.
 import os
 
 
+class RoseArchCompressThreadsError(Exception):
+    """Compressor cannot use requested number of threads."""
+
+    def __str__(self):
+        return f"{self.args}: does not support multi-threading"
+
+
 class RoseArchCompressor:
     """Compress each source of an archive target individually.
 
     Subclasses should set ``SCHEMES`` to the compression schemes they handle
     and override ``compress`` and/or ``compress_sources`` as appropriate.
+
+    A subclass that can use more than one thread to compress a single source
+    should set ``MULTI_THREADED = True``.
     """
 
     # N.B. An empty SCHEMES keeps this base class out of the handlers
     #      discovered by rose.scheme_handler.SchemeHandlersManager.
     SCHEMES: list[str] = []
+    MULTI_THREADED: bool = False
 
     # The amount of data read at once, in bytes.
     # Tradeoff between memory usage and compression function call overhead.
@@ -46,18 +57,30 @@ class RoseArchCompressor:
         """Raise an error if this compressor is unavailable."""
 
     @classmethod
-    def compress(cls, app_runner, in_path, out_path):
-        """Compress "in_path" into "out_path" with this compressor."""
+    def supports_threads(cls, scheme=None) -> bool:
+        """Return True if this compressor can use multiple threads."""
+        return cls.MULTI_THREADED
+
+    @classmethod
+    def compress(cls, app_runner, in_path, out_path, threads=1):
+        """Compress "in_path" into "out_path" with this compressor.
+
+        threads -- the number of threads to compress with, 0 meaning one
+                   per available CPU. Only supported where
+                   cls.MULTI_THREADED is True.
+        """
         # Basic copy with no compression.
         with open(in_path, "rb") as f_in, open(out_path, "wb") as f_out:
             while chunk := f_in.read(cls.CHUNK_SIZE):
                 f_out.write(chunk)
 
-    def compress_sources(self, target, work_dir):
+    def compress_sources(self, target, work_dir, threads=1):
         """Compress each source into target.
 
         Use work_dir to dump results.
         """
+        if threads != 1 and not self.supports_threads():
+            raise RoseArchCompressThreadsError()
         for source in target.sources.values():
             if source.path.endswith(
                 tuple(f".{scheme}" for scheme in self.SCHEMES)
@@ -68,5 +91,5 @@ class RoseArchCompressor:
             self.app_runner.fs_util.makedirs(
                 self.app_runner.fs_util.dirname(work_path)
             )
-            self.compress(self.app_runner, source.path, work_path)
+            self.compress(self.app_runner, source.path, work_path, threads)
             source.path = work_path
