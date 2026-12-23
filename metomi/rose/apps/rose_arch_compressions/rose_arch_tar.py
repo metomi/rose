@@ -26,6 +26,7 @@ from metomi.rose.apps.rose_arch_compressions import (
 )
 
 from metomi.rose.apps.rose_arch_compressions.rose_arch_gzip import RoseArchGzip
+from metomi.rose.apps.rose_arch_compressions.rose_arch_zstd import RoseArchZstd
 
 
 class RoseArchTar(RoseArchCompressor):
@@ -36,6 +37,9 @@ class RoseArchTar(RoseArchCompressor):
         "pax.gz": RoseArchGzip,
         "tar.gz": RoseArchGzip,
         "tgz": RoseArchGzip,
+        "pax.zst": RoseArchZstd,
+        "tar.zst": RoseArchZstd,
+        "tzst": RoseArchZstd,
     }
     SCHEMES = ["pax", "tar"] + list(COMPRESSORS)
     SCHEME_FORMATS = {
