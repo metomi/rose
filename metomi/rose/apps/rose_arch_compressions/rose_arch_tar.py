@@ -14,33 +14,47 @@
 # You should have received a copy of the GNU General Public License
 # along with Rose. If not, see <http://www.gnu.org/licenses/>.
 # -----------------------------------------------------------------------------
-"""Compress archive sources in tar."""
+"""Compress archive sources with tar."""
 
 import os
 import tarfile
 from tempfile import mkstemp
 
+from metomi.rose.apps.rose_arch_compressions import (
+    RoseArchCompressor,
+)
 
-class RoseArchTarGzip:
+from metomi.rose.apps.rose_arch_compressions.rose_arch_gzip import RoseArchGzip
 
-    """Compress archive sources in tar."""
 
-    SCHEMES = ["pax", "pax.gz", "tar", "tar.gz", "tgz"]
-    SCHEME_FORMATS = {"pax": tarfile.PAX_FORMAT, "pax.gz": tarfile.PAX_FORMAT}
-    GZIP_EXTS = ["pax.gz", "tar.gz", "tgz"]
+class RoseArchTar(RoseArchCompressor):
+    """Compress archive sources with tar."""
 
-    def __init__(self, app_runner, *args, **kwargs):
-        self.app_runner = app_runner
+    # Compression scheme: compressor class to apply to the tar file.
+    COMPRESSORS = {
+        "pax.gz": RoseArchGzip,
+        "tar.gz": RoseArchGzip,
+        "tgz": RoseArchGzip,
+    }
+    SCHEMES = ["pax", "tar"] + list(COMPRESSORS)
+    SCHEME_FORMATS = {
+        scheme: tarfile.PAX_FORMAT
+        for scheme in SCHEMES
+        if scheme.startswith("pax")
+    }
 
     def compress_sources(self, target, work_dir):
         """Create a tar archive of all files in target.
 
         Use work_dir to dump results.
 
+        TODO: Investigate doing the taring and compression in a single stream,
+        to avoid needing to write the intermediate results.
         """
+        compressor = self.COMPRESSORS.get(target.compress_scheme)
         sources = list(target.sources.values())
         if len(sources) == 1 and sources[0].path.endswith(
-            "." + target.compress_scheme
+            f".{target.compress_scheme}"
         ):
             target.work_source_path = sources[0].path
             return  # Assume that it has been done
@@ -60,13 +74,12 @@ class RoseArchTarGzip:
             tarinfo = tarhandle.gettarinfo(arcname=source.name, fileobj=handle)
             tarhandle.addfile(tarinfo, handle)
         tarhandle.close()
-        # N.B. Python's gzip is slow
-        if target.compress_scheme in self.GZIP_EXTS:
-            fdsec, gz_name = mkstemp(
+
+        if compressor is not None:
+            fdsec, work_path = mkstemp(
                 suffix="." + target.compress_scheme, dir=work_dir
             )
             os.close(fdsec)
-            target.work_source_path = gz_name
-            command = "gzip -c '%s' >'%s'" % (tar_name, gz_name)
-            self.app_runner.popen.run_simple(command, shell=True)
+            target.work_source_path = work_path
+            compressor.compress(self.app_runner, tar_name, work_path)
             self.app_runner.fs_util.delete(tar_name)
