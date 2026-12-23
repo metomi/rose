@@ -94,7 +94,7 @@ run_pass "$TEST_KEY" rose app-run --config=../config
 DIR=$(cd ..; pwd)
 python3 -c "import re, sys
 print(''.join(sorted(sys.stdin.readlines(),
-                     key=re.compile('hello(\d+)').findall)).rstrip())" \
+                     key=re.compile(r'hello(\d+)').findall)).rstrip())" \
     <"$TEST_KEY.out" >"$TEST_KEY.sorted.out"
 file_cmp "$TEST_KEY.sorted.out" "$TEST_KEY.sorted.out" <<__CONTENT__
 [INFO] export PATH=$PATH
@@ -225,7 +225,7 @@ run_pass "$TEST_KEY" rose app-run --config=../config --install-only
 DIR=$(cd ..; pwd)
 python3 -c "import re, sys
 print(''.join(sorted(sys.stdin.readlines(),
-                     key=re.compile('hello(\d+)').findall)).rstrip())" \
+                     key=re.compile(r'hello(\d+)').findall)).rstrip())" \
     <"$TEST_KEY.out" >"$TEST_KEY.sorted.out"
 file_cmp "$TEST_KEY.sorted.out" "$TEST_KEY.sorted.out" <<__CONTENT__
 [INFO] export PATH=$PATH
