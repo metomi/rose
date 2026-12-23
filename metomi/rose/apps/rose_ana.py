@@ -143,7 +143,7 @@ class KGODatabase:
             return
         # Otherwise locate the database
         file_name = os.path.join(
-            os.getenv("ROSE_SUITE_DIR"), "log", "rose-ana-comparisons.db"
+            os.environ["ROSE_SUITE_DIR"], "log", "rose-ana-comparisons.db"
         )
         lock_name = file_name + ".lock"
 
