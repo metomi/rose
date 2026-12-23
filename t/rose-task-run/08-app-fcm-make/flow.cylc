@@ -1,12 +1,12 @@
 #!jinja2
-[cylc]
+[scheduler]
     UTC mode=True
     [[events]]
-        abort on timeout=True
-        timeout=PT5M
+        abort on stall timeout=True
+        stall timeout=PT5M
 [scheduling]
-    [[dependencies]]
-        graph="""
+    [[graph]]
+        R1="""
 fcm_make_t1 # basic
 fcm_make_t2 # use-pwd
 fcm_make_t3 # opt.jobs

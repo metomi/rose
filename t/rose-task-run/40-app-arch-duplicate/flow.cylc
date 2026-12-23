@@ -1,12 +1,12 @@
 #!jinja2
-[cylc]
+[scheduler]
     UTC mode = True
     [[events]]
-        timeout = PT1M
-        abort on timeout = True
+        stall timeout = PT1M
+        abort on stall timeout = True
 [scheduling]
-    [[dependencies]]
-        graph = archive_fail_duplicate
+    [[graph]]
+        R1 = archive_fail_duplicate
 
 [runtime]
     [[archive_fail_duplicate]]

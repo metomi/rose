@@ -1,22 +1,20 @@
 #!jinja2
-[cylc]
+[scheduler]
     UTC mode = True
     [[events]]
-        abort on timeout = True
-        timeout = PT1M
+        abort on stall timeout = True
+        stall timeout = PT1M
 [scheduling]
     initial cycle point = 1
     final cycle point = 3
     cycling mode = integer
-    [[dependencies]]
-        [[[P1]]]
-            graph = prune[-P1] => my_task_1 => prune
+    [[graph]]
+        P1 = prune[-P1] => my_task_1 => prune
 
 [runtime]
     [[root]]
         script = rose task-run -v -v --debug
-        [[[job]]]
-           execution time limit = PT1M
+        execution time limit = PT1M
     [[my_task_1]]
 {% if HOST is defined %}
         [[[remote]]]

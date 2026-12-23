@@ -1,20 +1,19 @@
 #!jinja2
-[cylc]
+[scheduler]
     UTC mode=True
     [[events]]
-        timeout=PT1M
-        abort on timeout=True
+        stall timeout=PT1M
+        abort on stall timeout=True
 [scheduling]
-    [[dependencies]]
-        graph="""
+    [[graph]]
+        R1="""
 archive1
 archive2
 """
 
 [runtime]
     [[root]]
-        [[[job]]]
-            execution time limit=PT1M
+        execution time limit=PT1M
     [[archive1]]
         script="""
             echo 'MMXIV' >'2014.txt'
@@ -28,5 +27,4 @@ archive2
             fi
             rose task-run --debug
         """
-        [[[job]]]
-            execution retry delays = PT0S
+        execution retry delays = PT0S

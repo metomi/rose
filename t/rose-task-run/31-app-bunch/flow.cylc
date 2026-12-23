@@ -1,26 +1,24 @@
 #!jinja2
-[cylc]
+[scheduler]
     UTC mode=True
     [[events]]
-        stalled handler = cylc stop '%(suite)s'
-        timeout handler = cylc stop '%(suite)s'
-        timeout = PT1M
+        stall handlers = cylc stop '%(workflow)s'
+        stall timeout handlers = cylc stop '%(workflow)s'
+        stall timeout = PT1M
 [scheduling]
     initial cycle point = 20100101
     final cycle point = 20100101
-    [[dependencies]]
-        [[[T00]]]
-            graph = """
-                BUNCH_TASKS:finish-all => dummy
-                bunch_incremental => dummy
-                dummy => !BUNCH_TASKS
-            """
+    [[graph]]
+        T00 = """
+            BUNCH_TASKS:finish-all => dummy
+            bunch_incremental => dummy
+            dummy => !BUNCH_TASKS
+        """
 
 [runtime]
     [[root]]
         script=rose task-run -v -v --debug
-        [[[job]]]
-            execution time limit = PT1M
+        execution time limit = PT1M
     [[BUNCH_TASKS]]
     [[bunch]]
         inherit = BUNCH_TASKS
@@ -39,8 +37,7 @@
         inherit = BUNCH_TASKS
     [[bunch_env_pass]]
         inherit = BUNCH_TASKS
-        [[[job]]]
-            execution retry delays = PT1S
+        execution retry delays = PT1S
         [[[environment]]]
             ARG1=true false true
             COMMENT=a comment

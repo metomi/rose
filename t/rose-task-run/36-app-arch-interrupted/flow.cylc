@@ -1,12 +1,12 @@
 #!jinja2
-[cylc]
+[scheduler]
     UTC mode = True
     [[events]]
-        timeout = PT1M
-        abort on timeout = True
+        stall timeout = PT1M
+        abort on stall timeout = True
 [scheduling]
-    [[dependencies]]
-        graph = archive
+    [[graph]]
+        R1 = archive
 
 [runtime]
     [[archive]]
@@ -21,5 +21,4 @@ if (( $CYLC_TASK_TRY_NUMBER == 1 )); then
 fi
 rose task-run -v -v --debug
 """
-        [[[job]]]
-            execution retry delays = PT5S
+        execution retry delays = PT5S

@@ -1,17 +1,16 @@
 #!jinja2
 
-[cylc]
+[scheduler]
     UTC mode = True
     [[events]]
-        abort on timeout = True
-        timeout = PT1M
+        abort on stall timeout = True
+        stall timeout = PT1M
 
 [scheduling]
     initial cycle point = 20150101
     final cycle point = 20150103
-    [[dependencies]]
-        [[[P1D]]]
-            graph = """
+    [[graph]]
+        P1D = """
                 creator[-P1D] => pruner => creator
             """
 

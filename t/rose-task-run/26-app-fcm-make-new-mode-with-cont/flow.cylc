@@ -1,9 +1,9 @@
 #!jinja2
-[cylc]
+[scheduler]
     UTC mode = True
 [scheduling]
-    [[dependencies]]
-        graph = """hello-make => hello-make-bin => hello-run"""
+    [[graph]]
+        R1 = """hello-make => hello-make-bin => hello-run"""
 
 [runtime]
     [[hello-make]]

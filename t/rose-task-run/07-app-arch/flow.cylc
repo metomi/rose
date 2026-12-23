@@ -1,22 +1,20 @@
 #!jinja2
 {% set bad_nums=["1", "2", "3", "4", "5", "6", "7", "8", "9"] %}
-[cylc]
+[scheduler]
     UTC mode=True
     [[events]]
-        abort on timeout=True
-        timeout=PT1M
+        abort on stall timeout=True
+        stall timeout=PT1M
 [scheduling]
     initial cycle point=20130101
     final cycle point=20130102
-    [[dependencies]]
-        [[[T12]]]
-            graph="""
+    [[graph]]
+        T12="""
 {% for bad_num in bad_nums %}
 install => archive_bad_{{bad_num}}
 {% endfor %}
 """
-        [[[T00, T12]]]
-            graph="""
+        T00, T12="""
 install => archive
 archive[-PT12H] => archive
 """
@@ -27,9 +25,8 @@ archive[-PT12H] => archive
 RC=0
 rose task-run --debug || RC=$?
 """
-        [[[job]]]
-            execution retry delays=PT1S
-            execution time limit=PT1M
+        execution retry delays=PT1S
+        execution time limit=PT1M
     [[archive]]
         post-script="""
 {
@@ -40,8 +37,7 @@ sqlite3 .rose-arch.db 'SELECT * FROM sources;' | sort
 """
     [[ARCHIVE_BAD]]
         script = """rose task-run || true; RC=$?"""
-        [[[job]]]
-            execution retry delays=P0Y
+        execution retry delays=P0Y
 {% for bad_num in bad_nums %}
     [[archive_bad_{{bad_num}}]]
         inherit=ARCHIVE_BAD

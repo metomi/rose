@@ -1,15 +1,14 @@
 #!jinja2
-[cylc]
+[scheduler]
     UTC mode = True
     [[events]]
-        abort on timeout = True
-        timeout = PT1M
+        abort on stall timeout = True
+        stall timeout = PT1M
 [scheduling]
-    [[dependencies]]
-        graph = t1
+    [[graph]]
+        R1 = t1
 [runtime]
     [[t1]]
         env-script = eval $(rose task-env)
         script = rose task-run -v
-        [[[job]]]
-           execution time limit = PT30S
+        execution time limit = PT30S

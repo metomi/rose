@@ -9,9 +9,8 @@
 [scheduling]
     initial cycle point = 20130101
     final cycle point = 20130103
-    [[dependencies]]
-        [[[PT12H]]]
-            graph = """
+    [[graph]]
+        PT12H = """
                 my_task_1
 {% if HOST != 'localhost' %}
                 my_task_2
@@ -22,8 +21,7 @@
 [runtime]
     [[root]]
         script = rose task-run
-        [[[job]]]
-            execution time limit = PT1M
+        execution time limit = PT1M
     [[WARM]]
     [[my_task_1]]
         inherit = WARM

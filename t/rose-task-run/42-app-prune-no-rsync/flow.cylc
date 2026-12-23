@@ -9,9 +9,8 @@
 [scheduling]
     initial cycle point = 20130101T0000Z
     final cycle point = 20130101T1200Z
-    [[dependencies]]
-        [[[PT12H]]]
-            graph = """
+    [[graph]]
+        PT12H = """
                 my_task[-PT12H] => rose_prune
                 fake_log => my_task => rose_prune
             """
@@ -19,8 +18,7 @@
 [runtime]
     [[root]]
         script = rose task-run
-        [[[job]]]
-            execution time limit = PT1M
+        execution time limit = PT1M
     [[my_task]]
         script = echo "Hello World"
         platform = test_platform

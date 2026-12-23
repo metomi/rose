@@ -1,18 +1,16 @@
 #!jinja2
-[cylc]
+[scheduler]
     UTC mode=True
     [[events]]
-        abort on timeout=True
-        timeout=PT1M
+        abort on stall timeout=True
+        stall timeout=PT1M
 [scheduling]
     initial cycle point=20130101T0000Z
     final cycle point=20130101T0000Z
-    [[dependencies]]
-        [[[T00]]]
-            graph=t1
+    [[graph]]
+        T00=t1
 
 [runtime]
     [[t1]]
         script=rose task-run --cycle=PT12H
-        [[[job]]]
-           execution time limit=PT1M
+        execution time limit=PT1M
