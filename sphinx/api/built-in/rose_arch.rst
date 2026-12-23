@@ -32,7 +32,7 @@ The application provides some useful functionalities:
   source files and the return code of archive command. In a retry, it
   would only redo targets that did not succeed in the previous attempts.
 * Rename source files.
-* Tar-Gzip or Gzip source files before sending them to the archive.
+* Tar and/or compress source files before sending them to the archive.
 
 
 Invocation
@@ -124,8 +124,8 @@ on:
    [arch:(black-box/)]
    source=cats.txt dogs.txt
 
-Zipping files
-^^^^^^^^^^^^^
+Compressing files
+^^^^^^^^^^^^^^^^^
 There are multiple ways of specifying that you want your archive to be
 compressed:
 
@@ -147,11 +147,11 @@ not recognized by rose arch as an extension to be compressed.)
 
 For more details see :rose:conf:`rose_arch[arch]compress`
 
-Zipping directories
-^^^^^^^^^^^^^^^^^^^
-You can tar and zip entire directories - as with single files Rose Arch will
-attempt to infer archive and compression from ``[arch:TARGET.extension]`` if it
-can:
+Compressing directories
+^^^^^^^^^^^^^^^^^^^^^^^
+You can tar and compress entire directories - as with single files Rose Arch
+will attempt to infer archive and compression from ``[arch:TARGET.extension]``
+if it can:
 
 .. code-block:: rose
 
@@ -161,7 +161,8 @@ can:
    # File with multiple galaxies may be large, don't do its checksum
    update-check=mtime+size
 
-You might prefer to explicitly gzip each file in the source directory separately:
+You might prefer to explicitly compress each file in the source directory
+separately:
 
 .. code-block:: rose
 
@@ -205,6 +206,22 @@ with names in the form ``data_001.txt``:
    source=/some/path/data*.txt
    rename-parser=^//some//path//data_(?P<serial_number>[0-9]{3})(?P<name_tail>.*)$
    rename-format=hello/%(cycle)s-%(name_head)s%(name_tail)s
+
+Using multiple threads for compression (zstd only)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The number of threads used to compress each file is controlled by the
+:rose:conf:`rose_arch[arch]compress-threads` setting. This can significantly
+improve throughput for large files, but is only supported by ``zstd``.
+
+.. code-block:: rose
+
+   [arch:large-data.tar.zst]
+   compress=tar.zst
+   compress-threads=8
+   source=large-data/*
+
+In this example ``zstd`` will use 8 threads.
 
 Output
 ------
@@ -262,29 +279,81 @@ Configuration
          and ``%(target)s`` for substitution of the sources and the target
          respectively.
 
-      .. rose:conf:: compress=pax|tar|pax.gz|tar.gz|tgz|gz
+      .. rose:conf:: compress=pax|tar|pax.gz|tar.gz|tgz|gz|gzip|pax.zst|tar.zst|tzst|zst|zstd
 
          If specified, compress source files scheme before sending them to the
          archive. If not set Rose Arch will attempt to set a compression scheme
-         if the file extension of the target implies compression: For
-         example, setting target as ``[arch:example.tar]`` is the same as
-         setting ``compress=tar``.
+         based on the file extension of the target: For example, setting target
+         as ``[arch:example.tar]`` is the same as setting ``compress=tar``.
 
          Each compression scheme works slightly differently:
 
-         +------------------+-----------------------------------------------+
-         |Compression Scheme|Behaviour                                      |
-         +------------------+-----------------------------------------------+
-         |``pax`` or ``tar``|Sources will be placed in a TAR archive before |
-         |                  |being sent to the target.                      |
-         +------------------+-----------------------------------------------+
-         |``pax.gz``,       |Sources will be placed in a TAR-GZIP file      |
-         |``tar.gz`` or     |before being sent to the target.               |
-         |``tgz``           |                                               |
-         +------------------+-----------------------------------------------+
-         |``gz``            |Each source file will be compressed by GZIP    |
-         |                  |before being sent to the target.               |
-         +------------------+-----------------------------------------------+
+         +------------------------+-------------------------------------------+
+         |Compression Scheme      |Behaviour                                  |
+         +------------------------+-------------------------------------------+
+         |``pax`` or ``tar``      |Sources will be placed in a TAR archive    |
+         |                        |before being sent to the target.           |
+         +------------------------+-------------------------------------------+
+         |``pax.gz``, ``tar.gz``  |Sources will be placed in a TAR archive    |
+         |or ``tgz``              |which is then gzip compressed before       |
+         |                        |being sent to the target.                  |
+         +------------------------+-------------------------------------------+
+         |``pax.zst``,            |Sources will be placed in a TAR archive    |
+         |``tar.zst`` or ``tzst`` |which is then zstd compressed before       |
+         |                        |being sent to the target.                  |
+         +------------------------+-------------------------------------------+
+         |``gz`` or ``gzip``      |Each source file will be gzip compressed   |
+         |                        |before being sent to the target.           |
+         +------------------------+-------------------------------------------+
+         |``zst`` or ``zstd``     |Each source file will be zstd compressed   |
+         |                        |before being sent to the target.           |
+         +------------------------+-------------------------------------------+
+
+         .. note::
+
+            Compression is done with the relevant Python library where one
+            is available, falling back to the ``gzip`` command line tool
+            otherwise. The source is read and written a chunk at a time, so
+            a source much bigger than the available memory can be compressed.
+
+            ``zstd`` compression uses the standard-library ``compression.zstd``
+            module and is only supported with Python 3.14 or newer.
+
+      .. rose:conf:: compress-threads=0|1|2|...
+
+         :default: 1
+
+         The number of threads to compress each file with.
+
+         * ``1``: Single threaded compression.
+         * ``0``: Automatically determine the number of threads to use, which
+           is typically the number of usable CPU cores.
+         * Any other positive integer: use exactly that number of threads.
+           It is not recommended to exceed the number of physical CPU cores on
+           the platform running the application.
+
+         This setting is only supported by ``zstd``, i.e. the ``zst``,
+         ``zstd``, ``pax.zst``, ``tar.zst``, and ``tzst`` compression schemes.
+         Setting it to anything other than ``1`` for other schemes is a
+         configuration error, and the target will not be archived.
+
+         .. note::
+
+            Multi-threaded compression only pays off for a large source.
+            Using many threads to compress a small file adds overhead (thread
+            start-up, coordination) for little or no speed benefit and wastes
+            resources on shared systems.
+            As a rule of thumb, do not request more threads than there are tens
+            of MB of source data.
+
+         Example:
+
+         .. code-block:: rose
+
+            [arch:example.tar.zst]
+            compress=tar.zst
+            compress-threads=4
+            source=example/*
 
       .. rose:conf:: rename-format
 
