@@ -32,3 +32,4 @@ same :ref:`Rose Configuration Format`. They are used for:
    rose-configuration-format
    file-creation
    api
+   config-edit-widgets
