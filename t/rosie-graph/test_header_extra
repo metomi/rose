@@ -32,7 +32,7 @@ f = open(filename, 'r')
 text = f.read()
 f.close()
 text = text.replace(",\n", ", ")
-text = re.sub("\s+\[", " [", text)
+text = re.sub(r"\s+\[", " [", text)
 lines = text.splitlines()
 f = open(filename, 'w')
 for line in lines:
