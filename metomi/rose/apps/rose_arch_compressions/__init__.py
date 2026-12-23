@@ -42,6 +42,10 @@ class RoseArchCompressor:
         self.app_runner = app_runner
 
     @classmethod
+    def check_available(cls, scheme=None):
+        """Raise an error if this compressor is unavailable."""
+
+    @classmethod
     def compress(cls, app_runner, in_path, out_path):
         """Compress "in_path" into "out_path" with this compressor."""
         # Basic copy with no compression.

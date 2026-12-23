@@ -43,6 +43,12 @@ class RoseArchTar(RoseArchCompressor):
         if scheme.startswith("pax")
     }
 
+    @classmethod
+    def check_available(cls, scheme=None):
+        compressor = cls.COMPRESSORS.get(scheme)
+        if compressor is not None:
+            compressor.check_available()
+
     def compress_sources(self, target, work_dir):
         """Create a tar archive of all files in target.
 

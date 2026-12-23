@@ -305,7 +305,8 @@ class RoseArchApp(BuiltinApp):
                 tail = target_base.split(".", 1)[1]
                 if compress_manager.get_handler(tail):
                     target.compress_scheme = tail
-        elif compress_manager.get_handler(target.compress_scheme) is None:
+        handler = compress_manager.get_handler(target.compress_scheme)
+        if target.compress_scheme and handler is None:
             app_runner.handle_event(
                 ConfigValueError(
                     [t_key, "compress"],
@@ -314,6 +315,17 @@ class RoseArchApp(BuiltinApp):
                 )
             )
             target.status = target.ST_BAD
+        elif handler is not None:
+            try:
+                handler.check_available(target.compress_scheme)
+            except RuntimeError as exc:
+                app_runner.handle_event(
+                    ConfigValueError(
+                        [t_key, "compress"], target.compress_scheme, exc
+                    )
+                )
+                target.status = target.ST_BAD
+
         rename_format = self._get_conf(config, t_node, "rename-format")
         if rename_format:
             rename_parser_str = self._get_conf(config, t_node, "rename-parser")
