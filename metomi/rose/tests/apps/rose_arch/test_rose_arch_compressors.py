@@ -75,24 +75,7 @@ def target(tmp_path):
     return _inner
 
 
-@pytest.mark.parametrize(
-    "scheme, tool",
-    [
-        ("gz", "gzip"),
-        ("gzip", "gzip"),
-    ],
-)
-def test_compress_sources_command(app_runner, target, tmp_path, scheme, tool):
-    """Each source is compressed by the expected command line tool."""
-    a_target = target(scheme)
-    HANDLERS[scheme](app_runner).compress_sources(a_target, str(tmp_path))
-
-    command = app_runner.popen.run_simple.call_args[0][0]
-    assert command.startswith(tool + " ")
-    assert a_target.sources["checksum"].path.endswith("hello.txt." + scheme)
-
-
-@pytest.mark.parametrize("scheme", ["zst", "zstd"])
+@pytest.mark.parametrize("scheme", ["gz", "gzip", "zst", "zstd"])
 def test_compress_sources_library(app_runner, target, tmp_path, scheme):
     """Each source is compressed in process where a library is available."""
     if "zst" in scheme:
