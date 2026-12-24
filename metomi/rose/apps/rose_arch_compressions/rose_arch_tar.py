@@ -14,59 +14,79 @@
 # You should have received a copy of the GNU General Public License
 # along with Rose. If not, see <http://www.gnu.org/licenses/>.
 # -----------------------------------------------------------------------------
-"""Compress archive sources in tar."""
+"""Compress archive sources with tar."""
 
 import os
 import tarfile
 from tempfile import mkstemp
 
+from metomi.rose.apps.rose_arch_compressions import (
+    RoseArchCompressor,
+    RoseArchCompressThreadsError,
+)
 
-class RoseArchTarGzip:
+from metomi.rose.apps.rose_arch_compressions.rose_arch_gzip import RoseArchGzip
+from metomi.rose.apps.rose_arch_compressions.rose_arch_zstd import RoseArchZstd
 
-    """Compress archive sources in tar."""
 
-    SCHEMES = ["pax", "pax.gz", "tar", "tar.gz", "tgz"]
-    SCHEME_FORMATS = {"pax": tarfile.PAX_FORMAT, "pax.gz": tarfile.PAX_FORMAT}
-    GZIP_EXTS = ["pax.gz", "tar.gz", "tgz"]
+class RoseArchTar(RoseArchCompressor):
+    """Compress archive sources with tar."""
 
-    def __init__(self, app_runner, *args, **kwargs):
-        self.app_runner = app_runner
+    # Compression scheme: compressor class to apply to the tar file.
+    COMPRESSORS = {
+        "pax.gz": RoseArchGzip,
+        "tar.gz": RoseArchGzip,
+        "tgz": RoseArchGzip,
+        "pax.zst": RoseArchZstd,
+        "tar.zst": RoseArchZstd,
+        "tzst": RoseArchZstd,
+    }
+    SCHEMES = ["pax", "tar"] + list(COMPRESSORS)
+    SCHEME_FORMATS = {
+        scheme: tarfile.PAX_FORMAT
+        for scheme in SCHEMES
+        if scheme.startswith("pax")
+    }
 
-    def compress_sources(self, target, work_dir):
+    @classmethod
+    def supports_threads(cls, scheme=None):
+        """Return True if this compressor can use multiple threads."""
+        compressor = cls.COMPRESSORS.get(scheme)
+        return compressor is not None and compressor.supports_threads()
+
+    @classmethod
+    def check_available(cls, scheme=None):
+        compressor = cls.COMPRESSORS.get(scheme)
+        if compressor is not None:
+            compressor.check_available()
+
+    def compress_sources(self, target, work_dir, threads=1):
         """Create a tar archive of all files in target.
 
-        Use work_dir to dump results.
-
+        Uses work_dir to temporarily store compressed files for transfer.
         """
+        compressor = self.COMPRESSORS.get(target.compress_scheme, self)
+        if threads != 1 and not compressor.supports_threads():
+            raise RoseArchCompressThreadsError()
         sources = list(target.sources.values())
-        if len(sources) == 1 and sources[0].path.endswith(
-            "." + target.compress_scheme
-        ):
+        suffix = (
+            f".{target.compress_scheme if compressor is not self else 'tar'}"
+        )
+        if len(sources) == 1 and sources[0].path.endswith(suffix):
             target.work_source_path = sources[0].path
-            return  # Assume that it has been done
-        fdsec, tar_name = mkstemp(suffix=".tar", dir=work_dir)
-        os.close(fdsec)
-        target.work_source_path = tar_name
-        scheme_format = self.SCHEME_FORMATS.get(
+            return  # Assume already compressed.
+        tar_format = self.SCHEME_FORMATS.get(
             target.compress_scheme, tarfile.DEFAULT_FORMAT
         )
-        f_bsize = os.statvfs(work_dir).f_bsize
-        # @TODO This is not very Python3: context managers and tarhandle.add
-        tarhandle = tarfile.open(
-            tar_name, "w", bufsize=f_bsize, format=scheme_format
-        )
-        for source in sources:
-            handle = open(source.path, 'rb')
-            tarinfo = tarhandle.gettarinfo(arcname=source.name, fileobj=handle)
-            tarhandle.addfile(tarinfo, handle)
-        tarhandle.close()
-        # N.B. Python's gzip is slow
-        if target.compress_scheme in self.GZIP_EXTS:
-            fdsec, gz_name = mkstemp(
-                suffix="." + target.compress_scheme, dir=work_dir
-            )
-            os.close(fdsec)
-            target.work_source_path = gz_name
-            command = "gzip -c '%s' >'%s'" % (tar_name, gz_name)
-            self.app_runner.popen.run_simple(command, shell=True)
-            self.app_runner.fs_util.delete(tar_name)
+
+        fd, work_path = mkstemp(suffix=suffix, dir=work_dir)
+        os.close(fd)
+        with (
+            compressor.compress(work_path, threads) as writer,
+            tarfile.open(
+                mode="w", fileobj=writer, format=tar_format
+            ) as tar_handle,
+        ):
+            for source in sources:
+                tar_handle.add(source.path)
+        target.work_source_path = work_path

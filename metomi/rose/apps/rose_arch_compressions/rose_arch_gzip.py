@@ -14,36 +14,21 @@
 # You should have received a copy of the GNU General Public License
 # along with Rose. If not, see <http://www.gnu.org/licenses/>.
 # -----------------------------------------------------------------------------
-"""Compress archive sources in gzip."""
+"""Compress archive sources with gzip."""
+
+import gzip
+import io
+
+from metomi.rose.apps.rose_arch_compressions import RoseArchCompressor
 
 
-import os
-
-
-class RoseArchGzip:
-
-    """Compress archive sources in gzip."""
+class RoseArchGzip(RoseArchCompressor):
+    """Compress archive sources with gzip."""
 
     SCHEMES = ["gz", "gzip"]
 
-    def __init__(self, app_runner, *args, **kwargs):
-        self.app_runner = app_runner
-
-    def compress_sources(self, target, work_dir):
-        """Gzip each source in target.
-
-        Use work_dir to dump results.
-
-        """
-        for source in target.sources.values():
-            if source.path.endswith("." + target.compress_scheme):
-                continue  # assume already done
-            name_gz = source.name + "." + target.compress_scheme
-            work_path_gz = os.path.join(work_dir, name_gz)
-            self.app_runner.fs_util.makedirs(
-                self.app_runner.fs_util.dirname(work_path_gz)
-            )
-            # N.B. Python's gzip is slow
-            command = "gzip -c '%s' >'%s'" % (source.path, work_path_gz)
-            self.app_runner.popen.run_simple(command, shell=True)
-            source.path = work_path_gz
+    @classmethod
+    def compress(cls, out_path, threads=1) -> io.BufferedWriter:
+        """File object for writing into "out_path" with gzip."""
+        # Implements enough of the BufferedWriter protocol for our purposes.
+        return gzip.open(out_path, "wb", compresslevel=6)  # type: ignore
