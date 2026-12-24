@@ -311,11 +311,6 @@ Configuration
 
          .. note::
 
-            Compression is done with the relevant Python library where one
-            is available, falling back to the ``gzip`` command line tool
-            otherwise. The source is read and written a chunk at a time, so
-            a source much bigger than the available memory can be compressed.
-
             ``zstd`` compression uses the standard-library ``compression.zstd``
             module and is only supported with Python 3.14 or newer.
 

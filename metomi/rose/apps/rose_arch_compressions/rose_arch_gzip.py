@@ -16,25 +16,22 @@
 # -----------------------------------------------------------------------------
 """Compress archive sources with gzip."""
 
-from shlex import quote
+import gzip
 
 from metomi.rose.apps.rose_arch_compressions import RoseArchCompressor
 
 
 class RoseArchGzip(RoseArchCompressor):
-    """Compress archive sources with gzip.
-
-    N.B. Python's gzip library is slow, so this always uses the command
-    line tool instead.
-
-    TODO: Investigate whether this is still true in 2026 rather than 2013;
-    it would be nice to just use stdlib functionality.
-    """
+    """Compress archive sources with gzip."""
 
     SCHEMES = ["gz", "gzip"]
 
     @classmethod
     def compress(cls, app_runner, in_path, out_path, threads=1):
         """Compress "in_path" into "out_path" with the gzip CLI."""
-        command = f"gzip -c {quote(in_path)} > {quote(out_path)}"
-        app_runner.popen.run_simple(command, shell=True)
+        with (
+            open(in_path, "rb") as f_in,
+            gzip.open(out_path, "wb", compresslevel=6) as f_out,
+        ):
+            while chunk := f_in.read(cls.CHUNK_SIZE):
+                f_out.write(chunk)
