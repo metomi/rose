@@ -16,6 +16,7 @@
 # -----------------------------------------------------------------------------
 """Compress archive sources with zstandard."""
 
+import io
 import os
 
 from metomi.rose.apps.rose_arch_compressions import RoseArchCompressor
@@ -42,8 +43,8 @@ class RoseArchZstd(RoseArchCompressor):
         cls._get_zstd()
 
     @classmethod
-    def compress(cls, app_runner, in_path, out_path, threads=1):
-        """Compress "in_path" into "out_path" with this compressor.
+    def compress(cls, out_path, threads=1) -> io.BufferedWriter:
+        """File object for writing into "out_path" with Zstandard.
 
         threads -- the number of threads to compress with, 0 meaning one
                    per available CPU.
@@ -56,9 +57,5 @@ class RoseArchZstd(RoseArchCompressor):
         zstd_opts: dict[int, int] = {
             zstd.CompressionParameter.nb_workers: workers
         }
-        with (
-            open(in_path, "rb") as f_in,
-            zstd.open(out_path, "wb", options=zstd_opts) as f_out,
-        ):
-            while chunk := f_in.read(cls.CHUNK_SIZE):
-                f_out.write(chunk)
+        # Implements enough of the BufferedWriter protocol for our purposes.
+        return zstd.open(out_path, "wb", options=zstd_opts)  # type: ignore

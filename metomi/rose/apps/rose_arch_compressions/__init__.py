@@ -20,6 +20,7 @@ Each concrete compressor (e.g. gzip, zstd) lives in its own module, providing a
 subclass of RoseArchCompressor that implements its compression strategy.
 """
 
+import io
 import os
 
 
@@ -62,22 +63,20 @@ class RoseArchCompressor:
         return cls.MULTI_THREADED
 
     @classmethod
-    def compress(cls, app_runner, in_path, out_path, threads=1):
-        """Compress "in_path" into "out_path" with this compressor.
+    def compress(cls, out_path, threads=1) -> io.BufferedWriter:
+        """File object for writing into "out_path" with this compressor.
 
         threads -- the number of threads to compress with, 0 meaning one
                    per available CPU. Only supported where
                    cls.MULTI_THREADED is True.
         """
         # Basic copy with no compression.
-        with open(in_path, "rb") as f_in, open(out_path, "wb") as f_out:
-            while chunk := f_in.read(cls.CHUNK_SIZE):
-                f_out.write(chunk)
+        return open(out_path, "wb")
 
     def compress_sources(self, target, work_dir, threads=1):
         """Compress each source into target.
 
-        Use work_dir to dump results.
+        Uses work_dir to temporarily store compressed files for transfer.
         """
         if threads != 1 and not self.supports_threads():
             raise RoseArchCompressThreadsError()
@@ -91,5 +90,10 @@ class RoseArchCompressor:
             self.app_runner.fs_util.makedirs(
                 self.app_runner.fs_util.dirname(work_path)
             )
-            self.compress(self.app_runner, source.path, work_path, threads)
+            with (
+                open(source.path, "rb") as f_in,
+                self.compress(work_path, threads) as writer,
+            ):
+                while chunk := f_in.read(self.CHUNK_SIZE):
+                    writer.write(chunk)
             source.path = work_path

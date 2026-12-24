@@ -63,44 +63,30 @@ class RoseArchTar(RoseArchCompressor):
     def compress_sources(self, target, work_dir, threads=1):
         """Create a tar archive of all files in target.
 
-        Use work_dir to dump results.
-
-        TODO: Investigate doing the taring and compression in a single stream,
-        to avoid needing to write the intermediate results.
+        Uses work_dir to temporarily store compressed files for transfer.
         """
-        compressor = self.COMPRESSORS.get(target.compress_scheme)
-        if threads != 1 and (
-            compressor is None or not compressor.supports_threads()
-        ):
+        compressor = self.COMPRESSORS.get(target.compress_scheme, self)
+        if threads != 1 and not compressor.supports_threads():
             raise RoseArchCompressThreadsError()
         sources = list(target.sources.values())
-        if len(sources) == 1 and sources[0].path.endswith(
-            f".{target.compress_scheme}"
-        ):
+        suffix = (
+            f".{target.compress_scheme if compressor is not self else 'tar'}"
+        )
+        if len(sources) == 1 and sources[0].path.endswith(suffix):
             target.work_source_path = sources[0].path
-            return  # Assume that it has been done
-        fdsec, tar_name = mkstemp(suffix=".tar", dir=work_dir)
-        os.close(fdsec)
-        target.work_source_path = tar_name
-        scheme_format = self.SCHEME_FORMATS.get(
+            return  # Assume already compressed.
+        tar_format = self.SCHEME_FORMATS.get(
             target.compress_scheme, tarfile.DEFAULT_FORMAT
         )
-        f_bsize = os.statvfs(work_dir).f_bsize
-        # @TODO This is not very Python3: context managers and tarhandle.add
-        tarhandle = tarfile.open(
-            tar_name, "w", bufsize=f_bsize, format=scheme_format
-        )
-        for source in sources:
-            handle = open(source.path, 'rb')
-            tarinfo = tarhandle.gettarinfo(arcname=source.name, fileobj=handle)
-            tarhandle.addfile(tarinfo, handle)
-        tarhandle.close()
 
-        if compressor is not None:
-            fdsec, work_path = mkstemp(
-                suffix="." + target.compress_scheme, dir=work_dir
-            )
-            os.close(fdsec)
-            target.work_source_path = work_path
-            compressor.compress(self.app_runner, tar_name, work_path, threads)
-            self.app_runner.fs_util.delete(tar_name)
+        fd, work_path = mkstemp(suffix=suffix, dir=work_dir)
+        os.close(fd)
+        with (
+            compressor.compress(work_path, threads) as writer,
+            tarfile.open(
+                mode="w", fileobj=writer, format=tar_format
+            ) as tar_handle,
+        ):
+            for source in sources:
+                tar_handle.add(source.path)
+        target.work_source_path = work_path

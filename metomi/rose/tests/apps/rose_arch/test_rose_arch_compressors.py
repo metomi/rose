@@ -140,9 +140,7 @@ def test_tar_compress_sources_tar_compressed(
     assert a_target.work_source_path.endswith(f".{scheme}")
 
 
-def test_zstd_compression_requires_python_314(
-    app_runner, tmp_path, monkeypatch
-):
+def test_zstd_compression_requires_python_314(tmp_path, monkeypatch):
     """Requesting zstd compression without the stdlib module errors clearly."""
     monkeypatch.setitem(sys.modules, "compression.zstd", None)
 
@@ -150,9 +148,7 @@ def test_zstd_compression_requires_python_314(
         RuntimeError,
         match="zstd compression is only supported with Python 3.14 or newer",
     ):
-        RoseArchZstd.compress(
-            app_runner, str(tmp_path / "input"), str(tmp_path / "output")
-        )
+        RoseArchZstd.compress(str(tmp_path / "output"))
 
 
 @pytest.mark.parametrize("scheme", ["gz", "gzip", "tar.gz", "tar"])
