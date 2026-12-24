@@ -17,6 +17,7 @@
 """Compress archive sources with gzip."""
 
 import gzip
+import io
 
 from metomi.rose.apps.rose_arch_compressions import RoseArchCompressor
 
@@ -27,11 +28,7 @@ class RoseArchGzip(RoseArchCompressor):
     SCHEMES = ["gz", "gzip"]
 
     @classmethod
-    def compress(cls, app_runner, in_path, out_path, threads=1):
-        """Compress "in_path" into "out_path" with the gzip CLI."""
-        with (
-            open(in_path, "rb") as f_in,
-            gzip.open(out_path, "wb", compresslevel=6) as f_out,
-        ):
-            while chunk := f_in.read(cls.CHUNK_SIZE):
-                f_out.write(chunk)
+    def compress(cls, out_path, threads=1) -> io.BufferedWriter:
+        """File object for writing into "out_path" with gzip."""
+        # Implements enough of the BufferedWriter protocol for our purposes.
+        return gzip.open(out_path, "wb", compresslevel=6)  # type: ignore
