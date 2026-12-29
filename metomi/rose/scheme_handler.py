@@ -82,6 +82,10 @@ class SchemeHandlersManager:
                     if len(members) == 1:
                         scheme0_default = os.path.basename(mod_path)
                     for _, class_ in members:
+                        # Skip modules not explicitly imported. For example,
+                        # the gzip compressor used from RoseArchTar.
+                        if class_.__module__ != mod.__name__:
+                            continue
                         if any(
                             getattr(class_, a, None) is None for a in attrs
                         ):

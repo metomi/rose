@@ -122,6 +122,7 @@ jobs:
             pygobject>=3.50.0
             gtk3>=3.24.43
             python-ldap
+            zstd
 
       - name: Patch DNS
         uses: cylc/release-actions/patch-dns@v1
