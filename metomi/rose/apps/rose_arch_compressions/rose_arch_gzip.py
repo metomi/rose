@@ -14,36 +14,27 @@
 # You should have received a copy of the GNU General Public License
 # along with Rose. If not, see <http://www.gnu.org/licenses/>.
 # -----------------------------------------------------------------------------
-"""Compress archive sources in gzip."""
+"""Compress archive sources with gzip."""
+
+from shlex import quote
+
+from metomi.rose.apps.rose_arch_compressions import RoseArchCompressor
 
 
-import os
+class RoseArchGzip(RoseArchCompressor):
+    """Compress archive sources with gzip.
 
+    N.B. Python's gzip library is slow, so this always uses the command
+    line tool instead.
 
-class RoseArchGzip:
-
-    """Compress archive sources in gzip."""
+    TODO: Investigate whether this is still true in 2026 rather than 2013;
+    it would be nice to just use stdlib functionality.
+    """
 
     SCHEMES = ["gz", "gzip"]
 
-    def __init__(self, app_runner, *args, **kwargs):
-        self.app_runner = app_runner
-
-    def compress_sources(self, target, work_dir):
-        """Gzip each source in target.
-
-        Use work_dir to dump results.
-
-        """
-        for source in target.sources.values():
-            if source.path.endswith("." + target.compress_scheme):
-                continue  # assume already done
-            name_gz = source.name + "." + target.compress_scheme
-            work_path_gz = os.path.join(work_dir, name_gz)
-            self.app_runner.fs_util.makedirs(
-                self.app_runner.fs_util.dirname(work_path_gz)
-            )
-            # N.B. Python's gzip is slow
-            command = "gzip -c '%s' >'%s'" % (source.path, work_path_gz)
-            self.app_runner.popen.run_simple(command, shell=True)
-            source.path = work_path_gz
+    @classmethod
+    def compress(cls, app_runner, in_path, out_path, threads=1):
+        """Compress "in_path" into "out_path" with the gzip CLI."""
+        command = f"gzip -c {quote(in_path)} > {quote(out_path)}"
+        app_runner.popen.run_simple(command, shell=True)
